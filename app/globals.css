@@ -1,0 +1,47 @@
+@import "tailwindcss";
+
+/*
+  Design tokens — formalized from the project brief (foundation alignment).
+  Cream #FFF9F3 · Charcoal #242424 · Orange #F47B20 · White #FFFFFF ·
+  Secondary text #777777. These are the site's starting tokens; existing
+  Tailwind orange/stone utilities in components are shades of the same
+  warm identity and are intentionally left in place (no full redesign).
+  Utilities generated from these tokens: bg-cream, bg-surface,
+  text-charcoal, bg-brand / border-brand, text-secondary.
+*/
+@theme {
+  --color-cream: #FFF9F3;
+  --color-charcoal: #242424;
+  --color-brand: #F47B20;
+  --color-brand-dark: #C2410C;
+  --color-surface: #FFFFFF;
+  --color-secondary: #777777;
+}
+
+:root {
+  --cream: #FFF9F3;
+  --charcoal: #242424;
+  --brand-orange: #F47B20;
+  --surface: #FFFFFF;
+  --text-secondary: #777777;
+}
+
+html { scroll-behavior: smooth; }
+body { background: var(--cream); color: var(--charcoal); font-family: ui-sans-serif, system-ui, sans-serif; }
+::selection { background: #FFE3C2; }
+
+/* Nutrition panel (components/NutritionFacts.tsx) — one rule set instead
+   of repeated utility classes on ~13 rows × ~100 panels per page. */
+.nf { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1rem; font-size: 0.875rem; }
+@media (min-width: 640px) { .nf { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.nf > div { display: flex; justify-content: space-between; gap: 0.5rem; border-bottom: 1px solid #FFF3E4; padding: 0.25rem 0; }
+.nf dt { color: #78716C; }
+.nf dd { font-weight: 600; color: var(--charcoal); }
+.nf dd span { font-weight: 400; color: #78716C; }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible {
+  /* Kept at the darker orange-600 for focus visibility (contrast) — the
+     brand token #F47B20 alone does not meet focus-indicator contrast
+     against cream. Accessibility takes precedence over token purity. */
+  outline: 2px solid #ea580c;
+  outline-offset: 2px;
+}

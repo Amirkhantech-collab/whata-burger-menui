@@ -1,0 +1,1 @@
+{"compilerOptions":{"incremental":false,"jsx":"react-jsx","module":"commonjs","moduleResolution":"node","noEmit":false,"outDir":".test-build","plugins":[]},"exclude":["node_modules"],"extends":"./tsconfig.json","include":["lib/**/*.ts","lib/seo.tsx","app/sitemap.ts","app/robots.ts","next.config.ts","tests/**/*.ts"]}
