@@ -23,19 +23,19 @@ export default function SearchBox({ index }: { index: SearchEntry[] }) {
   }, [query]);
 
   return (
-    <div className="w-full max-w-2xl">
+    <div className="relative w-full min-w-0">
       <label htmlFor="menu-search" className="sr-only">Search the menu</label>
       <input
         id="menu-search"
         type="search"
         value={q}
         onChange={(e) => setQ(e.target.value)}
-        placeholder="Search the menu — try “Sprite”, “Patty Melt”, or “taquito”…"
+        placeholder="Search…"
         autoComplete="off"
-        className="w-full rounded-full border border-orange-200 bg-white px-5 py-3 text-base text-charcoal shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-500"
+        className="min-h-11 w-full min-w-0 rounded-xl border border-orange-200 bg-white px-2 py-2 text-xs text-charcoal shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-500 sm:px-3 sm:text-sm"
       />
       {query.length >= 2 && (
-        <div className="mt-2 rounded-2xl border border-orange-100 bg-white p-4 text-left shadow-md">
+        <div className="absolute left-0 right-0 top-full z-30 mt-2 max-h-80 overflow-y-auto rounded-2xl border border-orange-100 bg-white p-4 text-left shadow-md">
           {results.length === 0 && matchingCats.length === 0 ? (
             <p className="text-sm text-stone-600">
               No items matched “{q}”. Try a menu item name like “Patty Melt”, a flavour like “Sprite”, or browse a category below.

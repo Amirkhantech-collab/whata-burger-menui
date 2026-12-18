@@ -54,6 +54,9 @@ const SECURITY_HEADERS = [
 const nextConfig: NextConfig = {
   /* config options here */
   poweredByHeader: false,
+  experimental: {
+    agentUpgrade: "security",
+  },
   async headers() {
     return [{ source: "/:path*", headers: SECURITY_HEADERS }];
   },

@@ -86,3 +86,63 @@ Searches on 2026-11-22 surfaced other menu-guide sites competing for the same qu
 2. **Sourcing transparency:** dated, location-specific figures with an explicit method, against unsourced figures.
 3. **Focus:** one intent per page with working search/filter/compare tools, against a single mixed-intent mega-page with no FAQ observed.
 4. **Per-item depth (gated):** at least one wider competitor already publishes per-item pages; this project's gated item-page model (see `seo-strategy.md`) answers that format with stricter sourcing.
+
+---
+
+# ADDENDUM — 2026-12-18 (User-supplied competitors and deals-page decision)
+
+## Scope and evidence limits
+
+The three supplied URLs were checked directly where accessible, and the published sitemap for `whataburgermenuu.com` was followed to find deal pages rather than guessing slugs. The official menu endpoint returned HTTP 406 to the available reader, and the Netlify site returned 404 for both `robots.txt` and `sitemap.xml`. The Google search interface was accessible, but the result page used an `en-PK` locale; it is not treated as a US top-10 SERP or ranking report. No ranking positions, search volumes, click data, traffic, backlinks, or conversion data were measured. The older `uswhataburgermenu.com` observations above remain historical and are not assumed to describe these supplied sites.
+
+## Supplied-site observations
+
+| Site | Pages / structure observed | Useful intent clues | Risks or limits observed |
+|---|---|---|---|
+| [Whataburger official menu](https://whataburger.com/menu) | Search listing resolves to the official ordering/menu experience; direct page fetch returned HTTP 406, so its live menu UI could not be inspected in this pass. Official announcements and the benefits search result were separately checked. | Menu and local ordering are official destinations; use the selected store and current account for live availability/offers. | No claims about current menu controls, current prices, or account-level offers are made from the inaccessible page. |
+| [whataburgermenu.netlify.app](https://whataburgermenu.netlify.app/) | The homepage is a long menu guide with breakfast table, classic burger and chicken sections, customization, sides/drinks, and FAQ. It links readers to `whataburgermenuus.com`; the Netlify host exposes no sitemap/robots at the standard paths checked. | Full menu, breakfast hours, category, price, customization, and FAQ query themes. | The article includes estimated prices, unqualified popularity/seller language, and broad availability claims without a visible dated source method. It is not evidence for our menu facts. No dedicated deals section was observed on this fetched page. |
+| [whataburgermenuu.com](https://whataburgermenuu.com/) | Its `robots.txt` points to a sitemap index. The index lists a long menu homepage plus category/FAQ/editorial/location pages, and posts for menu updates, gifts, and deals. The homepage extract presents menu categories, item-level figures, a nutrition-calculator table, and a downloadable-menu link. | Item-specific menu, nutrition/calorie and price comparisons, customization, FAQ, location, printable/PDF, coupon/deal, and Happy Hour intents. | Prices and nutrition figures in the inspected pages were not accompanied consistently by source/date/store detail. The currentness of promotion claims is not established by a publication/update date alone. The homepage calculator's actual interactive behavior was not verified. |
+
+### Deal-page audit
+
+The sitemap and live pages confirm the second supplied competitor has both [Whataburger Happy Hour Deals](https://whataburgermenuu.com/whataburger-happy-hour-deals/) and [Whataburger Coupons & Deals](https://whataburgermenuu.com/whataburger-couponsdeals/). Both cover app/Rewards offers, value promotions, expiry/eligibility, and location or ordering conditions; the coupons/deals article also uses tables and a redemption checklist. The Happy Hour page was dated August 23, 2026, and the coupons/deals page was last modified August 21, 2026 in the sitemap. Their copy presents the More for $4 launch and prior app campaigns as examples, but an older page or release does not establish an offer is still active today.
+
+Primary-source cross-checks:
+
+- The [official More for $4 announcement](https://stories.whataburger.com/value-more-for-4/) is dated August 18, 2026 and says participation and prices vary by location. This is safe as a dated historical example, not a present-tense deal claim.
+- The [official Stories newsroom](https://stories.whataburger.com/) was checked December 18, 2026. It lists dated promotional/menu announcements; each must be checked for dates and participation before being treated as current.
+- Google search surfaced the official benefits page at `https://whataburger.com/benefits`, but direct access was blocked in this research environment. Account-specific offers were not inspected, so none are claimed.
+
+## Search/intent map (hypotheses, not demand metrics)
+
+- Broad menu guide → `/` and `/menu`; category browsing → the seven category pages.
+- Location-specific price/price-list queries → `/menu-prices/` and `/locations/`; price figures remain store- and date-specific.
+- Calories/nutrition comparison → `/nutrition/` and eligible item pages; keep values tied to verified official records.
+- Coupon, deal, app offer, Happy Hour, and value-promotion queries → one `/deals/` page. Do not create near-duplicate deal pages or city-specific coupon pages.
+- Printable/PDF intent is present on the competitor site, but this project has not built a downloadable menu; do not imply its guide is an official PDF.
+- The site excerpts and sitemap reveal topics, not Google rankings. Search suggestions and page counts are not search volume.
+
+## Decision and implementation
+
+Build one `/deals/` page because a supplied competitor has dedicated pages for this intent. The page is guidance-only: link to official benefits and announcement sources, disclose that personalized account offers are not visible to this guide, teach readers to check dates/eligibility/location/channel/stacking terms, and do not list unverified codes, fixed Happy Hour hours, or expired discounts as current. A dated official More for $4 announcement is clearly labelled historical. The page is linked from the primary navigation, homepage guide links, and footer, and is included in the XML sitemap.
+
+## SEO-writer archive assessment
+
+Useful: research intent before writing, read full available competitor pages, prefer primary sources, label date-sensitive facts, map one distinct intent per URL, add information competitors omit, and verify internal links and visible FAQs. Not adopted: hard exact-match keyword-density bands, mandatory repetition of every keyword variant, or blindly copying all competitor headings/elements; those can create unnatural or inaccurate copy. The supplied checker also offers a Google SERP command that requires `SERPER_API_KEY`; it was not run, and no paid API or paid SEO service was used. No archive code was executed.
+
+## December 19 follow-up
+
+The duplicate official menu URL was counted once. The official ordering page still exposed no readable menu body in this pass. Public first-party sources supplied the facts used on the site: [store-published breakfast hours](https://locations.whataburger.com/tx/san-antonio/18330-blanco-rd/delivery.html), [Kids Whatameal refresh](https://stories.whataburger.com/kids-whatameal-refresh/), [Rewards sign-up benefit](https://stories.whataburger.com/press-kit), and [More for $4 launch terms](https://stories.whataburger.com/value-more-for-4/).
+
+The Netlify page was reviewed across its breakfast table, burger and chicken sections, customization, sides and shakes, FAQ, and outbound references. No dedicated offer page was found on that host. On the second independent site the current pass returned both deal articles plus [breakfast](https://whataburgermenuu.com/whataburger-breakfast-menu/), [burgers](https://whataburgermenuu.com/whataburger-burgers-guide/), [chicken](https://whataburgermenuu.com/chicken-menu/), [drinks and shakes](https://whataburgermenuu.com/drinks-menu/), [kids' meals](https://whataburgermenuu.com/kids-menu/), [Kids Whatameal news](https://whataburgermenuu.com/kids-whatameal-2026/), [diet and allergen questions](https://whataburgermenuu.com/faqs/), [locations and hours](https://whataburgermenuu.com/whataburger-locations/), and [About](https://whataburgermenuu.com/about-us/). A search extract was available for the homepage. Direct homepage retrieval failed in this pass. The two deal articles were readable and informed the choice to keep a single guide for value pricing, app offers, coupons, and Happy Hour questions.
+
+| Priority | Target queries and reader task | Destination and change |
+|---|---|---|
+| High | whataburger menu with prices, whataburger menu calories | `/` answers both in the search title and routes readers to menu browsing, prices, breakfast and nutrition. `/menu` is the category directory. |
+| High | whataburger menu prices, how much is a Whataburger, Whatameal price | `/menu-prices` leads with six item-only examples from the same dated store records as the searchable table, then explains how to check a local combo price. |
+| High | whataburger breakfast menu, breakfast hours, what time does Whataburger stop serving breakfast | `/menu/breakfast` answers the overnight serving window, cites a store-published schedule, and links straight to verified items. |
+| High | whataburger deals, Whatadeals, More for $4, whataburger app offers, free Whataburger sign-up, whataburger coupons | `/deals` gives the published value lineup and launch terms, explains the advertised sign-up benefit, and sends readers to their selected store or account for current eligibility. |
+| Medium | whataburger kids menu, Kids Whatameal, what comes in a Kids Whatameal | `/menu/kids` gives four choices and included sides from the official refresh announcement, with a link for current local pricing. |
+| Monitor | whataburger nutrition calculator, whataburger shakes, allergen menu, menu PDF | Existing nutrition, drinks and allergen resources cover their own intents. An up-to-date printable menu and a complete custom meal nutrition calculator would require additional verified menu data. |
+
+The public search listings confirm page visibility for some queries or domain checks. The [free Ahrefs overview](https://ahrefstop.com/websites/whataburger.com) also reports US visibility for the official domain on the menu and breakfast-menu terms. City-specific US Google positions, complete competitor keyword exports, and this site's live ranking were unavailable. The targets above reflect observed content and reader intent. For the archive review, Google documents that it can choose page text for snippets and that snippet length depends on device width. [Google Search Central snippet guidance](https://developers.google.com/search/docs/appearance/snippet)

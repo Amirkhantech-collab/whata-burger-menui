@@ -18,9 +18,9 @@ export default function CategoryFilter({ items }: { items: MenuItem[] }) {
   }, [items, q, sort, onlyLimited]);
   return (
     <div>
-      <div className="flex flex-wrap gap-3">
+      <div className="flex flex-wrap items-center gap-2">
         <label className="sr-only" htmlFor="filter">Filter items in this category</label>
-        <input id="filter" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Filter in this category…" className="min-w-56 flex-1 rounded-lg border border-orange-200 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-orange-500" />
+        <input id="filter" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Filter in this category…" className="min-w-48 flex-1 rounded-lg border border-orange-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
         <label className="sr-only" htmlFor="sort">Sort items</label>
         <select id="sort" value={sort} onChange={(e) => setSort(e.target.value as "name" | "featured")} className="rounded-lg border border-orange-200 px-3 py-2">
           <option value="name">Sort: A–Z</option>
@@ -30,15 +30,15 @@ export default function CategoryFilter({ items }: { items: MenuItem[] }) {
           <input type="checkbox" checked={onlyLimited} onChange={(e) => setOnlyLimited(e.target.checked)} /> Limited-time only
         </label>
       </div>
-      <p className="mt-3 text-sm text-stone-600" role="status">Showing {filtered.length} of {items.length} items.</p>
+      <p className="mt-2 text-xs text-stone-600" role="status">Showing {filtered.length} of {items.length} items.</p>
       {filtered.length === 0 ? (
-        <div className="mt-6 rounded-2xl border border-dashed border-orange-200 bg-orange-50 p-8 text-center">
+        <div className="mt-3 rounded-xl border border-dashed border-orange-200 bg-orange-50 p-4 text-center">
           <p className="font-semibold">No items match your filter.</p>
           <p className="mt-1 text-sm text-stone-600">Clear the search or uncheck “Limited-time only” to see the full category.</p>
-          <button onClick={() => { setQ(""); setOnlyLimited(false); }} className="mt-4 rounded-full bg-orange-700 px-4 py-2 text-sm font-semibold text-white hover:bg-orange-800">Clear filters</button>
+          <button onClick={() => { setQ(""); setOnlyLimited(false); }} className="mt-3 rounded-lg bg-orange-700 px-3 py-2 text-sm font-semibold text-white hover:bg-orange-800">Clear filters</button>
         </div>
       ) : (
-        <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((i) => <MenuCard key={i.id} item={i} />)}
         </div>
       )}

@@ -301,8 +301,8 @@ test("SEO foundation: sitemap, robots, and canonicals (6B-3)", async () => {
 
   const entries = sitemap();
   const urls = entries.map((e) => e.url);
-  // Exactly the canonical public set: 11 static + 7 categories + 48 products.
-  assert.equal(urls.length, 66);
+  // Exactly the canonical public set: 12 static + 7 categories + 48 products.
+  assert.equal(urls.length, 67);
   assert.equal(new Set(urls).size, urls.length, "sitemap URLs must be unique");
   for (const u of urls) assert.ok(u.startsWith(SITE_URL), `sitemap URL must use the configured site URL: ${u}`);
   for (const p of ELIGIBLE_PRODUCTS) {
@@ -315,7 +315,7 @@ test("SEO foundation: sitemap, robots, and canonicals (6B-3)", async () => {
     assert.ok(!segments.has(bad), `sitemap must not list ${bad}`);
   }
   // Key surfaces present.
-  for (const path of ["/menu", "/locations", "/menu-prices", "/nutrition", "/allergens", "/sources-and-methodology"]) {
+  for (const path of ["/menu", "/locations", "/menu-prices", "/deals", "/nutrition", "/allergens", "/sources-and-methodology"]) {
     assert.ok(urls.includes(`${SITE_URL}${path}`), `sitemap missing ${path}`);
   }
 
@@ -376,6 +376,12 @@ test("site imagery integrity (Phase 7)", () => {
   // silently orphan an image or attach it to the wrong product.
   for (const id of Object.keys(PRODUCT_IMAGES)) {
     assert.ok(ALL_PRODUCTS.some((p) => p.id === id), `PRODUCT_IMAGES key ${id} is not a real product id`);
+  }
+  for (const slug of Object.keys(CATEGORY_IMAGES)) {
+    assert.ok(categoryBySlug(slug), `CATEGORY_IMAGES key ${slug} is not a real category`);
+  }
+  for (const slug of ["desserts", "kids"]) {
+    assert.ok(CATEGORY_IMAGES[slug], `${slug} category must have illustrative artwork`);
   }
   for (const id of Object.keys(FAMILY_IMAGES)) {
     const p = ALL_PRODUCTS.find((x) => x.id === id);

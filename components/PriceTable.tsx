@@ -48,9 +48,9 @@ export default function PriceTable({ rows }: { rows: PriceRow[] }) {
   return (
     <div>
       {/* Controls */}
-      <div className="rounded-2xl border border-orange-100 bg-white p-4 shadow-sm">
+      <div className="rounded-xl border border-orange-100 bg-white p-3 shadow-sm">
         <div className="flex flex-wrap items-end gap-3">
-          <div className="min-w-56 flex-1">
+          <div className="min-w-48 flex-1">
             <label htmlFor="price-search" className="mb-1 block text-xs font-bold uppercase tracking-wide text-stone-500">
               Search prices
             </label>
@@ -61,7 +61,7 @@ export default function PriceTable({ rows }: { rows: PriceRow[] }) {
               onChange={(e) => setQ(e.target.value)}
               placeholder="Try “Patty Melt”, “Sprite”, or “coffee”…"
               autoComplete="off"
-              className="w-full rounded-lg border border-orange-200 bg-white px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-orange-500"
+              className="w-full rounded-lg border border-orange-200 bg-white px-3 py-2 focus:outline-none focus:ring-2 focus:ring-orange-500"
             />
           </div>
           <div>
@@ -72,7 +72,7 @@ export default function PriceTable({ rows }: { rows: PriceRow[] }) {
               id="price-category"
               value={cat}
               onChange={(e) => setCat(e.target.value)}
-              className="rounded-lg border border-orange-200 bg-white px-3 py-2.5"
+              className="rounded-lg border border-orange-200 bg-white px-3 py-2"
             >
               <option value="all">All categories</option>
               {categories.map(([slug, label]) => (
@@ -88,7 +88,7 @@ export default function PriceTable({ rows }: { rows: PriceRow[] }) {
               id="price-sort"
               value={sort}
               onChange={(e) => setSort(e.target.value as typeof sort)}
-              className="rounded-lg border border-orange-200 bg-white px-3 py-2.5"
+              className="rounded-lg border border-orange-200 bg-white px-3 py-2"
             >
               <option value="name">Name A–Z</option>
               <option value="price-asc">Price low to high</option>
@@ -98,85 +98,77 @@ export default function PriceTable({ rows }: { rows: PriceRow[] }) {
           {filtersActive && (
             <button
               onClick={reset}
-              className="rounded-full border border-orange-200 px-4 py-2.5 text-sm font-semibold text-orange-700 hover:bg-orange-50"
+              className="rounded-lg border border-orange-200 px-3 py-2 text-sm font-semibold text-orange-800 hover:bg-orange-50"
             >
               Reset filters
             </button>
           )}
         </div>
-        <p className="mt-3 text-sm text-stone-600" role="status">
-          Showing {filtered.length} of {rows.length} verified prices — all at Whataburger #111, Corpus Christi, TX.
+        <p className="mt-2 text-xs text-stone-600" role="status">
+          Showing {filtered.length} of {rows.length} verified prices
         </p>
       </div>
 
       {filtered.length === 0 ? (
-        <div className="mt-6 rounded-2xl border border-dashed border-orange-200 bg-orange-50 p-8 text-center">
+        <div className="mt-4 rounded-xl border border-dashed border-orange-200 bg-orange-50 p-5 text-center">
           <p className="font-semibold">No verified prices match your search.</p>
-          <p className="mt-1 text-sm text-stone-600">
-            An item may be missing because its price has not been verified at Store #111 yet — this guide
-            never fills gaps with guesses. Try a different name, or browse the category pages.
-          </p>
+          <p className="mt-1 text-sm text-stone-600">Try another search or category. Unverified prices are not estimated.</p>
           <button
             onClick={reset}
-            className="mt-4 rounded-full bg-orange-700 px-4 py-2 text-sm font-semibold text-white hover:bg-orange-800"
+            className="mt-3 rounded-lg bg-orange-700 px-3 py-2 text-sm font-semibold text-white hover:bg-orange-800"
           >
-            Clear search &amp; filters
+            Clear filters
           </button>
         </div>
       ) : (
         groups.map(([slug, group]) => (
-          <section key={slug} className="mt-8" aria-labelledby={`prices-${slug}`}>
+          <section key={slug} className="mt-6" aria-labelledby={`prices-${slug}`}>
             <h2 id={`prices-${slug}`} className="flex flex-wrap items-baseline gap-x-3 text-xl font-bold text-charcoal">
               {group.label}
-              <span className="text-sm font-medium text-stone-500">{group.rows.length} verified price{group.rows.length === 1 ? "" : "s"}</span>
+              <span className="text-xs font-medium text-stone-500">{group.rows.length} prices</span>
             </h2>
 
-            {/* Desktop / tablet table */}
-            <div className="mt-3 hidden overflow-hidden rounded-2xl border border-orange-100 bg-white shadow-sm md:block">
-              <table className="w-full text-left text-sm">
+            <div className="mt-2 hidden overflow-x-auto rounded-xl border border-orange-100 bg-white shadow-sm md:block">
+              <table className="w-full min-w-[640px] text-left text-sm">
                 <caption className="sr-only">
-                  Verified {group.label} prices at Whataburger #111, 1521 Airline Rd, Corpus Christi, TX, checked November 22, 2026
+                  Verified {group.label} prices at Whataburger #111, 1521 Airline Rd, Corpus Christi, TX. Each row shows its check date.
                 </caption>
                 <thead>
                   <tr className="bg-orange-700 text-white">
-                    <th scope="col" className="px-4 py-3 font-bold">Item</th>
-                    <th scope="col" className="px-4 py-3 font-bold">Size / configuration</th>
-                    <th scope="col" className="px-4 py-3 text-right font-bold">Price</th>
-                    <th scope="col" className="px-4 py-3 font-bold">Verified</th>
+                    <th scope="col" className="px-3 py-2.5 font-bold">Item</th>
+                    <th scope="col" className="px-3 py-2.5 font-bold">Size / configuration</th>
+                    <th scope="col" className="px-3 py-2.5 text-right font-bold">Price</th>
+                    <th scope="col" className="px-3 py-2.5 font-bold">Checked</th>
                   </tr>
                 </thead>
                 <tbody>
                   {group.rows.map((r, i) => (
-                    <tr key={r.key} className={`border-t border-orange-50 ${i % 2 === 1 ? "bg-orange-50/50" : "bg-white"} hover:bg-amber-50`}>
-                      <td className="px-4 py-3">
+                    <tr key={r.key} className={`border-t border-orange-50 ${i % 2 === 1 ? "bg-orange-50/40" : "bg-white"} hover:bg-amber-50`}>
+                      <td className="px-3 py-2.5">
                         <Link href={r.href} className="font-semibold text-charcoal hover:underline">{displayName(r)}</Link>
                         {r.limitedTime && (
                           <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-900">Limited time</span>
                         )}
                       </td>
-                      <td className="px-4 py-3 text-stone-600">{r.configurationLabel}</td>
-                      <td className="px-4 py-3 text-right text-base font-extrabold tabular-nums text-charcoal">${r.priceUsd.toFixed(2)}</td>
-                      <td className="px-4 py-3 whitespace-nowrap text-stone-500">{r.verifiedOn}</td>
+                      <td className="px-3 py-2.5 text-stone-600">{r.configurationLabel}</td>
+                      <td className="px-3 py-2.5 text-right font-extrabold tabular-nums text-orange-800">${r.priceUsd.toFixed(2)}</td>
+                      <td className="whitespace-nowrap px-3 py-2.5 text-xs text-stone-500">{r.verifiedOn}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
 
-            {/* Mobile cards */}
-            <ul className="mt-3 space-y-3 md:hidden">
+            <ul className="mt-2 space-y-2 md:hidden">
               {group.rows.map((r) => (
-                <li key={r.key} className="rounded-2xl border border-orange-100 bg-white p-4 shadow-sm">
-                  <div className="flex items-start justify-between gap-3">
+                <li key={r.key} className="rounded-lg border border-orange-100 bg-white px-3 py-2.5">
+                  <div className="flex items-center justify-between gap-3">
                     <div>
                       <Link href={r.href} className="font-semibold text-charcoal hover:underline">{displayName(r)}</Link>
-                      <p className="mt-0.5 text-sm text-stone-600">{r.configurationLabel}</p>
-                      <p className="mt-0.5 text-xs text-stone-500">
-                        Verified {r.verifiedOn} at Store #111
-                        {r.limitedTime && " · Limited time"}
-                      </p>
+                      <p className="mt-0.5 text-xs text-stone-600">{r.configurationLabel}</p>
+                      <p className="mt-0.5 text-[11px] text-stone-500">Checked {r.verifiedOn}{r.limitedTime ? " · Limited time" : ""}</p>
                     </div>
-                    <p className="text-lg font-extrabold tabular-nums text-charcoal">${r.priceUsd.toFixed(2)}</p>
+                    <p className="shrink-0 rounded-md bg-orange-50 px-2 py-1 text-base font-extrabold tabular-nums text-orange-800">${r.priceUsd.toFixed(2)}</p>
                   </div>
                 </li>
               ))}

@@ -5,6 +5,7 @@ const NAV = [
   { href: "/menu", label: "Menu" },
   { href: "/locations", label: "Locations" },
   { href: "/menu-prices", label: "Prices" },
+  { href: "/deals", label: "Deals" },
   { href: "/nutrition", label: "Nutrition" },
   { href: "/sources-and-methodology", label: "Sources & Methodology" },
   { href: "/about", label: "About" },
@@ -17,9 +18,6 @@ export default function Header() {
         <Link href="/" className="text-xl font-extrabold tracking-tight text-orange-700">
           Whataburger <span className="text-charcoal">Menu Guide</span>
         </Link>
-        <span className="rounded-full bg-orange-100 px-2 py-0.5 text-xs font-semibold text-orange-800">
-          Independent guide — not official
-        </span>
         <nav aria-label="Primary" className="ml-auto flex flex-wrap gap-1 text-sm font-medium">
           {NAV.map((n) => (
             <Link key={n.href} className="rounded px-2 py-1 hover:bg-orange-100" href={n.href}>

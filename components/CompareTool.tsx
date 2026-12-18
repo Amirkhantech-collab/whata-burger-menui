@@ -1,43 +1,113 @@
 "use client";
 import { useMemo, useState } from "react";
 import { MENU_ITEMS } from "../lib/menu-data";
+import { categoryBySlug } from "../lib/site";
 
 export default function CompareTool() {
   const [selected, setSelected] = useState<string[]>([]);
-  const chosen = useMemo(() => MENU_ITEMS.filter((i) => selected.includes(i.id)), [selected]);
+  const [query, setQuery] = useState("");
+  const chosen = useMemo(() => MENU_ITEMS.filter((item) => selected.includes(item.id)), [selected]);
+  const filtered = useMemo(() => {
+    const term = query.trim().toLowerCase();
+    return MENU_ITEMS.filter((item) =>
+      `${item.name} ${categoryBySlug(item.category)?.label ?? item.category}`.toLowerCase().includes(term)
+    );
+  }, [query]);
+
   const toggle = (id: string) => {
-    setSelected((prev) => prev.includes(id) ? prev.filter((x) => x !== id) : prev.length >= 3 ? prev : [...prev, id]);
+    setSelected((current) =>
+      current.includes(id) ? current.filter((value) => value !== id) : current.length >= 3 ? current : [...current, id]
+    );
   };
+
   return (
     <div>
-      <p className="text-sm text-stone-600">Pick up to 3 items to compare. Nutrition values appear only when verified from an official source; otherwise the table honestly shows “Awaiting verification”.</p>
-      <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-        {MENU_ITEMS.map((i) => (
-          <label key={i.id} className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm ${selected.includes(i.id) ? "border-orange-500 bg-orange-50" : "border-stone-200 bg-white"}`}>
-            <input type="checkbox" checked={selected.includes(i.id)} onChange={() => toggle(i.id)} disabled={!selected.includes(i.id) && selected.length >= 3} />
-            {i.name}
-          </label>
-        ))}
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="min-w-52 flex-1">
+          <label htmlFor="compare-search" className="mb-1 block text-xs font-semibold text-stone-600">Find a menu item</label>
+          <input
+            id="compare-search"
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Search by item or category"
+            className="w-full rounded-lg border border-orange-200 px-3 py-2 text-sm transition-colors hover:border-orange-300 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500"
+          />
+        </div>
+        <p className="text-xs font-semibold text-stone-600" role="status">{selected.length} of 3 selected</p>
       </div>
-      {selected.length >= 3 && <p className="mt-2 text-sm text-amber-800">Compare is limited to 3 items. Uncheck one to choose another.</p>}
+
+      <div className="mt-3 max-h-60 overflow-y-auto rounded-lg border border-orange-100 bg-white">
+        {filtered.length === 0 ? (
+          <p className="p-3 text-sm text-stone-600">No menu items match that search.</p>
+        ) : (
+          <ul className="divide-y divide-orange-50">
+            {filtered.map((item) => (
+              <li key={item.id}>
+                <label className="flex cursor-pointer items-center gap-2 px-3 py-2 text-sm transition hover:bg-orange-50">
+                  <input
+                    type="checkbox"
+                    checked={selected.includes(item.id)}
+                    onChange={() => toggle(item.id)}
+                    disabled={!selected.includes(item.id) && selected.length >= 3}
+                    className="accent-orange-700"
+                  />
+                  <span className="min-w-0 flex-1 truncate font-medium text-charcoal">{item.name}</span>
+                  <span className="shrink-0 text-xs text-stone-500">{categoryBySlug(item.category)?.label}</span>
+                </label>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      {selected.length === 3 && (
+        <p className="mt-2 text-xs text-amber-800">You can compare up to three items. Remove one to choose another.</p>
+      )}
+
       {chosen.length === 0 ? (
-        <p className="mt-6 rounded-xl border border-dashed border-orange-200 bg-orange-50 p-6 text-center text-sm text-stone-600">No items selected yet. Choose up to 3 items above to build a comparison.</p>
+        <p className="mt-3 rounded-lg bg-cream px-3 py-3 text-sm text-stone-600">
+          Select up to three items to compare verified nutrition.
+        </p>
       ) : (
-        <div className="mt-6 overflow-x-auto">
+        <div className="mt-3 overflow-x-auto rounded-lg border border-orange-100">
           <table className="w-full min-w-[520px] border-collapse text-left text-sm">
-            <thead><tr className="border-b"><th className="p-2">Field</th>{chosen.map((c) => <th key={c.id} className="p-2">{c.name}</th>)}</tr></thead>
+            <thead>
+              <tr className="bg-charcoal text-white">
+                <th scope="col" className="px-3 py-2 font-semibold">Details</th>
+                {chosen.map((item) => <th key={item.id} scope="col" className="px-3 py-2 font-semibold">{item.name}</th>)}
+              </tr>
+            </thead>
             <tbody>
-              <tr className="border-b"><th className="p-2 font-medium">Category</th>{chosen.map((c) => <td key={c.id} className="p-2 capitalize">{c.category}</td>)}</tr>
-              <tr className="border-b"><th className="p-2 font-medium">Calories</th>{chosen.map((c) => <td key={c.id} className="p-2">{c.calories ?? "Awaiting verification"}</td>)}</tr>
-              <tr className="border-b"><th className="p-2 font-medium">Protein (g)</th>{chosen.map((c) => <td key={c.id} className="p-2">{c.proteinGrams ?? "Awaiting verification"}</td>)}</tr>
-              <tr className="border-b"><th className="p-2 font-medium">Sodium (mg)</th>{chosen.map((c) => <td key={c.id} className="p-2">{c.sodiumMg ?? "Awaiting verification"}</td>)}</tr>
-              <tr className="border-b"><th className="p-2 font-medium">Price</th>{chosen.map((c) => <td key={c.id} className="p-2">{c.priceUsd ? `$${c.priceUsd.toFixed(2)}` : "Prices vary by location"}</td>)}</tr>
-              <tr><th className="p-2 font-medium">Availability</th>{chosen.map((c) => <td key={c.id} className="p-2">{c.availability}</td>)}</tr>
+              <tr className="border-t border-orange-100 bg-white">
+                <th scope="row" className="px-3 py-2 font-medium">Calories</th>
+                {chosen.map((item) => <td key={item.id} className="px-3 py-2">{item.calories !== null ? `${item.calories} Cal` : "Awaiting verification"}</td>)}
+              </tr>
+              <tr className="border-t border-orange-100 bg-orange-50/50">
+                <th scope="row" className="px-3 py-2 font-medium">Protein</th>
+                {chosen.map((item) => <td key={item.id} className="px-3 py-2">{item.proteinGrams !== null ? `${item.proteinGrams} g` : "Awaiting verification"}</td>)}
+              </tr>
+              <tr className="border-t border-orange-100 bg-white">
+                <th scope="row" className="px-3 py-2 font-medium">Sodium</th>
+                {chosen.map((item) => <td key={item.id} className="px-3 py-2">{item.sodiumMg !== null ? `${item.sodiumMg} mg` : "Awaiting verification"}</td>)}
+              </tr>
+              <tr className="border-t border-orange-100 bg-orange-50/50">
+                <th scope="row" className="px-3 py-2 font-medium">Price</th>
+                {chosen.map((item) => <td key={item.id} className="px-3 py-2">{item.priceUsd !== null ? `$${item.priceUsd.toFixed(2)}` : "Not verified"}</td>)}
+              </tr>
             </tbody>
           </table>
         </div>
       )}
-      <button onClick={() => setSelected([])} className="mt-4 rounded-full border border-orange-300 px-4 py-2 text-sm font-semibold text-orange-800 hover:bg-orange-50">Clear comparison</button>
+
+      {selected.length > 0 && (
+        <button
+          onClick={() => setSelected([])}
+          className="mt-3 rounded-lg border border-orange-200 px-3 py-2 text-sm font-semibold text-orange-800 hover:bg-orange-50"
+        >
+          Clear comparison
+        </button>
+      )}
     </div>
   );
 }

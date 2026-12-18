@@ -41,6 +41,8 @@ export const CATEGORY_IMAGES: Record<string, SiteImage> = {
   chicken: img("cat-chicken.jpg", "Illustrative photograph of a crispy chicken sandwich with fries"),
   sides: img("cat-sides.jpg", "Illustrative photograph of french fries and onion rings with dipping sauces"),
   "drinks-shakes": img("cat-drinks.jpg", "Illustrative photograph of milkshakes, a soft drink and iced tea on a diner counter"),
+  desserts: img("prod-cinnamon-roll.jpg", "Illustrative cinnamon roll used as Desserts category artwork; not a verified dessert-menu listing"),
+  kids: img("prod-jr-burger.jpg", "Illustrative junior burger and fries used as Kids category artwork; not a verified kids-meal listing"),
 };
 
 /** Product artwork, keyed by canonical product id (lib/menu data files). */

@@ -9,63 +9,59 @@ export default function Page() {
       {jsonLd(breadcrumbLd("/sources-and-methodology", [{ name: "Home", path: "/" }, { name: "Sources & Methodology", path: "/sources-and-methodology" }]))}
       <Breadcrumbs crumbs={[{ name: "Home", href: "/" }, { name: "Sources & Methodology" }]} />
       <h1 className="text-3xl font-extrabold tracking-tight text-charcoal md:text-4xl">Sources &amp; Methodology</h1>
-      <p className="mt-3 max-w-3xl leading-relaxed text-stone-600">
-        This guide&apos;s menu data was verified on <strong>November 22, 2026</strong>, directly from the official
-        Whataburger online menu for one reference store. This page explains exactly how — and what is still
-        not verified.
+      <p className="mt-2 max-w-3xl leading-relaxed text-stone-600">
+        See where this Whataburger menu guide gets its information, how each field is checked, and what remains unverified.
       </p>
 
-      <h2 className="mt-8 text-2xl font-bold text-charcoal">The reference store</h2>
-      <p className="mt-3 max-w-3xl leading-relaxed text-stone-600">
-        Every verified price and nutrition value comes from <strong>Whataburger #111, 1521 Airline Rd,
-        Corpus Christi, TX 78412</strong>, read in the official online menu with that restaurant selected.
-        Prices are that store&apos;s prices on that date — other locations may differ, and this guide never
-        presents one store&apos;s price as a nationwide price.
-      </p>
+      <aside className="mt-4 rounded-lg border border-orange-100 bg-white px-3 py-2.5 text-sm text-stone-700" aria-label="Reference source">
+        Reference source: <strong className="text-charcoal">Whataburger #111, 1521 Airline Rd, Corpus Christi, TX 78412</strong>
+        <span className="text-stone-500"> · Checked November 22, 2026</span>
+      </aside>
 
-      <h2 className="mt-8 text-2xl font-bold text-charcoal">How verification works</h2>
-      <ul className="mt-3 list-disc space-y-2 pl-5 leading-relaxed text-stone-600">
-        <li>Each item is opened on its official item page, and its official “Show Nutrition” information is read in full: price, calories, the complete nutrition panel, allergens, and ingredients where the official source provides them.</li>
-        <li>Verification is <strong>field by field</strong>. An item can have a verified price and calories but unverified ingredients — and it is labelled that way. There is no single “verified” stamp for a whole item.</li>
-        <li>Sizes, flavours and other variants are recorded separately. A value verified for one size is never assumed for another.</li>
-        <li>Values are recorded exactly as displayed, including their units. Where the official source itself is inconsistent (for example, a cholesterol unit label that conflicts with the official 2021 nutrition PDF), both observations are kept and the conflict is disclosed rather than silently “corrected”.</li>
-      </ul>
+      <section className="mt-6" aria-labelledby="verification-heading">
+        <h2 id="verification-heading" className="text-xl font-bold text-charcoal">How we verify menu information</h2>
+        <div className="mt-3 grid gap-3 md:grid-cols-3">
+          <article className="rounded-lg border border-orange-100 bg-white p-4">
+            <h3 className="font-bold text-charcoal">Read the official source</h3>
+            <p className="mt-1 text-sm leading-relaxed text-stone-600">We check the selected restaurant’s item page and its nutrition information.</p>
+          </article>
+          <article className="rounded-lg border border-orange-100 bg-white p-4">
+            <h3 className="font-bold text-charcoal">Verify each field</h3>
+            <p className="mt-1 text-sm leading-relaxed text-stone-600">Price, calories, nutrients, allergens, and ingredients are recorded separately. Sizes and flavours are never assumed to match.</p>
+          </article>
+          <article className="rounded-lg border border-orange-100 bg-white p-4">
+            <h3 className="font-bold text-charcoal">Keep the check date</h3>
+            <p className="mt-1 text-sm leading-relaxed text-stone-600">Values retain their source date and displayed units. Unverified fields are labelled instead of estimated.</p>
+          </article>
+        </div>
+      </section>
 
-      <h2 className="mt-8 text-2xl font-bold text-charcoal">Source hierarchy</h2>
-      <ol className="mt-3 list-decimal space-y-2 pl-5 leading-relaxed text-stone-600">
-        <li>The current official item page and its nutrition information, with the restaurant selected — the primary source for everything verified here.</li>
-        <li>Official Whataburger location pages — store identity, addresses, and per-service hours.</li>
-        <li>Official Whataburger announcements — limited-time items and offers.</li>
-        <li>Official nutrition PDFs — historical or supplementary evidence only, weighted by their date (the current official PDF is dated March 29, 2021).</li>
-        <li>Other websites — never used as evidence for figures on this site.</li>
-      </ol>
+      <section className="mt-6 grid gap-5 md:grid-cols-2">
+        <div>
+          <h2 className="text-xl font-bold text-charcoal">Sources we use</h2>
+          <ul className="mt-2 space-y-1.5 text-sm leading-relaxed text-stone-600">
+            <li><strong className="text-charcoal">Official item pages:</strong> current prices and nutrition.</li>
+            <li><strong className="text-charcoal">Official location pages:</strong> store details and service hours.</li>
+            <li><strong className="text-charcoal">Official announcements:</strong> limited-time items and offers.</li>
+            <li>Older official nutrition PDFs are supporting evidence only. Other menu websites are not used to verify figures.</li>
+          </ul>
+        </div>
+        <div>
+          <h2 className="text-xl font-bold text-charcoal">Freshness and conflicts</h2>
+          <p className="mt-2 text-sm leading-relaxed text-stone-600">
+            Core prices are reviewed within 90 days, limited-time prices within 30 days, and nutrition or allergen data within 180 days—or sooner after a known recipe change. If sources disagree, we record the conflict and withhold unclear values rather than choosing silently.
+          </p>
+        </div>
+      </section>
 
-      <h2 className="mt-8 text-2xl font-bold text-charcoal">How conflicts are handled</h2>
-      <p className="mt-3 max-w-3xl leading-relaxed text-stone-600">
-        When sources conflict, both observations are preserved with their sources and dates; neither is
-        silently chosen or corrected, suspicious values are flagged, and unresolved values stay out of
-        public claims or are published only with the conflict stated.
-      </p>
-
-      <h2 className="mt-8 text-2xl font-bold text-charcoal">Freshness</h2>
-      <p className="mt-3 max-w-3xl leading-relaxed text-stone-600">
-        Verified values carry review deadlines: limited-time items are re-checked within 30 days, core
-        prices within 90 days, and nutrition and allergen information within 180 days or sooner if a recipe
-        change is announced. Past a deadline without a re-check, a value is treated as stale rather than
-        current.
-      </p>
-
-      <h2 className="mt-8 text-2xl font-bold text-charcoal">What is still awaiting verification</h2>
-      <ul className="mt-3 list-disc space-y-2 pl-5 leading-relaxed text-stone-600">
-        <li>Full nutrition panels for the core shake and malt flavours, and for family-size drinks — only their prices and headline calories have been read so far, and this site does not publish panels it has not read.</li>
-        <li>Desserts and kids-menu items — not yet verified, so those categories show an honest empty state.</li>
-        <li>A small number of individual items (for example the Green Chile Double) and some size variants of drinks.</li>
-        <li>Anything whose verification date passes its review deadline without a re-check.</li>
-      </ul>
-      <p className="mt-3 max-w-3xl leading-relaxed text-stone-600">
-        Nothing on this site is copied from competitor menu sites, and no figure is published without a
-        directly-read official source behind it.
-      </p>
+      <section className="mt-6 rounded-lg bg-amber-50 px-4 py-3" aria-labelledby="pending-heading">
+        <h2 id="pending-heading" className="font-bold text-charcoal">Still being verified</h2>
+        <ul className="mt-1.5 list-inside list-disc space-y-1 text-sm text-stone-600">
+          <li>Some shake and family-drink nutrition panels.</li>
+          <li>Dessert and kids-menu items, plus selected drink sizes and individual products.</li>
+          <li>Any value that passes its review deadline without a fresh check.</li>
+        </ul>
+      </section>
     </>
   );
 }

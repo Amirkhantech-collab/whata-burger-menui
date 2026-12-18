@@ -2,91 +2,52 @@ import Link from "next/link";
 import Image from "next/image";
 import type { MenuItem } from "../lib/menu-data";
 import { categoryBySlug } from "../lib/site";
-import { PRODUCT_IMAGES, ILLUSTRATIVE_CAPTION } from "../lib/menu/images";
+import { CATEGORY_IMAGES, PRODUCT_IMAGES } from "../lib/menu/images";
 
-/**
- * Menu card. Publication rules (Phase 6B-1):
- * - A verified price is NEVER shown bare: the store + verification-date
- *   context from the item's price note always accompanies it.
- * - Verified nutrition shows the verified values with their check date.
- * - When a field is not verified, the card says so plainly instead of
- *   implying a value.
- */
 export default function MenuCard({ item }: { item: MenuItem }) {
-  const cat = categoryBySlug(item.category);
-  const image = PRODUCT_IMAGES[item.id];
+  const category = categoryBySlug(item.category);
+  const image = PRODUCT_IMAGES[item.id] ?? CATEGORY_IMAGES[item.category];
+  const href = item.pageHref ?? `/menu/${item.category}`;
+
   return (
-    <article className="flex flex-col overflow-hidden rounded-2xl border border-orange-100 bg-white shadow-sm transition hover:shadow-md">
-      {image ? (
-        <div className="relative aspect-[16/10] w-full overflow-hidden bg-orange-50">
-          <Image
-            src={image.src}
-            alt={image.alt}
-            fill
-            sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-            className="object-cover"
-          />
-        </div>
-      ) : (
-        <div
-          className="flex h-28 items-center justify-center bg-gradient-to-br from-orange-50 to-amber-100 text-4xl font-black text-brand"
-          role="img"
-          aria-label={`Illustration placeholder for ${item.name}`}
-        >
-          {item.name.charAt(0)}
-        </div>
+    <article className="group relative aspect-[4/3] min-h-64 overflow-hidden rounded-xl bg-gradient-to-br from-orange-900 to-stone-950 shadow-sm">
+      {image && (
+        <Image
+          src={image.src}
+          alt={image.alt}
+          fill
+          sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+          className="object-cover transition duration-300 group-hover:scale-105"
+        />
       )}
-      <div className="flex flex-1 flex-col gap-2 p-4">
-        <div className="flex flex-wrap gap-2 text-xs">
-          <span className="rounded-full bg-orange-100 px-2 py-0.5 font-semibold text-orange-800">{cat?.label}</span>
-          {item.limitedTime && (
-            <span className="rounded-full bg-amber-100 px-2 py-0.5 font-semibold text-amber-900">Limited time — verify availability</span>
-          )}
-          {item.verificationStatus === "verified" && (
-            <span className="rounded-full bg-emerald-50 px-2 py-0.5 font-semibold text-emerald-800">Verified at Store #111</span>
-          )}
-        </div>
-        <h3 className="text-lg font-bold leading-snug text-charcoal">
-          {item.pageHref ? (
-            <Link href={item.pageHref} className="hover:underline">{item.name}</Link>
-          ) : (
-            item.name
-          )}
+      <div className="absolute inset-0 bg-gradient-to-t from-stone-950/95 via-stone-950/35 to-stone-950/5" aria-hidden="true" />
+      <div className="absolute left-3 top-3 rounded-full bg-white/95 px-3 py-1.5 text-charcoal shadow-sm">
+        <span className="text-sm font-extrabold tabular-nums">
+          {item.priceUsd !== null ? `$${item.priceUsd.toFixed(2)}` : "Price unverified"}
+        </span>
+      </div>
+      <div className="absolute right-3 top-3 flex flex-wrap justify-end gap-1">
+        <span className="rounded-full bg-stone-950/60 px-2 py-1 text-[10px] font-medium text-white backdrop-blur">
+          Illustrative photo
+        </span>
+        {item.limitedTime && (
+          <span className="rounded-full bg-amber-300 px-2 py-1 text-[10px] font-bold text-stone-900">
+            Limited time
+          </span>
+        )}
+      </div>
+      <div className="absolute inset-x-0 bottom-0 p-4 text-white">
+        <p className="text-[11px] font-semibold uppercase tracking-wide text-orange-200">{category?.label}</p>
+        <h3 className="mt-1 text-lg font-bold leading-tight sm:text-xl">
+          <Link href={href} className="rounded-sm hover:underline">{item.name}</Link>
         </h3>
-        <p className="text-sm leading-relaxed text-stone-600">{item.description}</p>
-        <p className="text-xs text-stone-500">Availability: {item.availability}</p>
-        {item.priceUsd !== null ? (
-          <p className="text-sm text-charcoal">
-            <span className="font-bold">${item.priceUsd.toFixed(2)}</span>{" "}
-            <span className="text-xs text-stone-500">· {item.priceNote}</span>
-          </p>
-        ) : (
-          <p className="text-xs text-stone-500">Price: {item.priceNote}</p>
+        <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-white/85 sm:text-sm">{item.description}</p>
+        {item.calories !== null && (
+          <p className="mt-1 text-xs font-medium text-white/80">{item.calories} Cal</p>
         )}
-        {item.calories !== null ? (
-          <p className="text-xs text-stone-600">
-            Nutrition (verified {item.lastChecked}): <span className="font-semibold text-charcoal">{item.calories} Cal</span>
-            {item.proteinGrams !== null && <> · {item.proteinGrams} g protein</>}
-            {item.sodiumMg !== null && <> · {item.sodiumMg} mg sodium</>}
-          </p>
-        ) : item.nutritionNote ? (
-          <p className="text-xs text-stone-500">{item.nutritionNote}</p>
-        ) : (
-          <p className="text-xs text-stone-500">
-            Nutrition: not yet verified for this item — see the Nutrition page for how to check official values.
-          </p>
-        )}
-        <p className="mt-auto pt-2 text-xs text-stone-400">
-          Checked {item.lastChecked} · {image ? ILLUSTRATIVE_CAPTION : item.imageNote}
-        </p>
-        <Link href={`/menu/${item.category}`} className="text-sm font-semibold text-orange-700 hover:underline">
-          See all {cat?.label} →
+        <Link href={href} className="mt-2 inline-flex rounded-sm text-sm font-bold text-white underline decoration-white/60 underline-offset-4 hover:decoration-white">
+          See more
         </Link>
-        {item.pageHref && (
-          <Link href={item.pageHref} className="text-sm font-semibold text-orange-700 hover:underline">
-            Full details, nutrition &amp; ingredients →
-          </Link>
-        )}
       </div>
     </article>
   );

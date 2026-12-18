@@ -22,7 +22,7 @@ export const CATEGORIES = [
     slug: "breakfast",
     label: "Breakfast",
     blurb:
-      "Morning items served in a reported late-night-to-morning window. Verify hours with your location.",
+      "Biscuits, taquitos, platters, pancakes, and breakfast sandwiches.",
   },
   {
     slug: "chicken",
@@ -49,8 +49,7 @@ export const CATEGORIES = [
   {
     slug: "kids",
     label: "Kids",
-    blurb:
-      "Kids and Jr. meal information for younger guests. Items are listed only after verification from an official source — none are published unverified.",
+    blurb: "Kids Whatameal options, sides, and drinks.",
   },
 ] as const;
 

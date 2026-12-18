@@ -39,10 +39,11 @@ Existing:
 - `/about/`, `/sources-and-methodology/`, `/contact/`, `/privacy/`, `/disclaimer/` — trust pages.
 
 Approved but NOT yet built (labelled PROPOSED in all documents until they exist):
-- `/locations/` — single locations information page (see decision 1).
-- `/deals/` — guidance-only deals page (see decision 5).
 - `/printable-menu/` — this site's own printable menu summary; never presented as an official PDF.
 - `/menu/<category>/<item>/` — gated item pages (see below).
+
+Built 2026-12-18:
+- `/deals/` — guidance-only deals page, justified by observed competitor offer pages; directs users to official channels and does not invent or promise active offers.
 
 ## Item-page publishing gate (approved)
 
@@ -63,6 +64,7 @@ Until an item passes every gate field, it is served by its category page and, wh
 - Every category page links to sibling categories, prices, nutrition, and homepage.
 - Prices page links to categories; nutrition page links to allergens; allergens page links to nutrition and sources.
 - When built: `/locations/` links to prices, breakfast and the official locator; `/deals/` links to prices and kids; gated item pages link to their category, nutrition and allergens, with breadcrumbs.
+- `/deals/` is linked from the primary navigation, homepage guide links, and footer.
 - Anchor text is descriptive (e.g., "See the breakfast menu guide", not "click here").
 
 ## Structured data
@@ -77,3 +79,10 @@ Until an item passes every gate field, it is served by its category page and, wh
 - Submit sitemap in Google Search Console; monitor indexing, queries, and click-through.
 - Track: indexed vs submitted URLs, top queries per page, Core Web Vitals, internal-link clicks on search/filter/compare tools.
 - Do not report rankings, PageSpeed scores, or Search Console data that were not measured.
+
+## Content review from the SEO Content Writer workflow
+
+- Match the opening to the reader's immediate task. For nutrition, show verified examples and put the comparison tool one jump away. Link each example to its detailed panel and source.
+- Use competitor headings to spot questions readers still need answered. Keep original copy and use the official record for the exact item, location or serving size. Repeated third-party figures do not substitute for primary evidence.
+- Give each route a descriptive title and a short summary of what readers can do there. Use relevant internal links and check that page anchors and links resolve. Review the generated HTML so the main answer is available on page load.
+- Review with the site's existing tools. The archive's search API, exact-keyword quotas, fixed pixel limits and exported article bundles are unnecessary for these Next.js pages. [Google Search Central guidance on helpful content](https://developers.google.com/search/docs/fundamentals/creating-helpful-content) · [Google title link guidance](https://developers.google.com/search/docs/appearance/title-link)

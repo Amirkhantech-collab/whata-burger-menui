@@ -23,6 +23,7 @@ export default function Footer() {
             <li><Link className="hover:underline" href="/menu/drinks-shakes">Drinks &amp; Shakes</Link></li>
             <li><Link className="hover:underline" href="/locations">Locations — why prices &amp; hours vary</Link></li>
             <li><Link className="hover:underline" href="/menu-prices">Menu prices — how pricing works</Link></li>
+            <li><Link className="hover:underline" href="/deals">Deals &amp; official offers</Link></li>
             <li><Link className="hover:underline" href="/nutrition">Nutrition comparisons</Link></li>
             <li><Link className="hover:underline" href="/allergens">Allergen guidance</Link></li>
           </ul>
