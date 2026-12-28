@@ -1,6 +1,14 @@
 # Hostinger shared hosting
 
-The shared-hosting target is a static export for the root of a domain. Build on your computer with Node.js 24 and npm. Upload only the generated ZIP contents. The hosting account needs to serve directory indexes, custom 404 responses and Apache-compatible header rules. The local preview checks the files and applies the generated page policies in Chrome. It cannot verify how your actual hosting account interprets .htaccess.
+## Deploy from GitHub as a Web App
+
+In hPanel, use the [Next.js Web App setup](https://www.hostinger.com/support/how-to-deploy-a-node-js-website-in-hostinger/) and import your GitHub repository. Select `main`, the repository root, Node.js 22 or 24, and npm. Use `npm run build` as the build command. The Next.js preset serves the `.next` build. If the setup asks for an output directory, enter `.next`.
+
+You can choose a temporary domain. Set `NEXT_PUBLIC_SITE_URL` to its full HTTPS origin, including `https://`, without a trailing slash. `NEXT_PUBLIC_CONTACT_EMAIL` is optional for this build. Redeploy when you change the origin so the generated canonical URLs and sitemap use it. If a deployment fails, open its [build and runtime logs](https://www.hostinger.com/support/how-to-troubleshoot-a-failed-node-js-deployment-using-build-logs/).
+
+## Upload a static export through File Manager
+
+Build on your computer with Node.js 24 and npm, then upload the generated ZIP contents to the domain root. The hosting account needs to serve directory indexes, custom 404 responses and Apache-compatible header rules. The local preview checks the generated files and applies the page policies in Chrome.
 
 ## Preview
 
