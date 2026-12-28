@@ -15,6 +15,9 @@ import {
 import type { Configuration, Product } from "../../../../lib/menu/types";
 import Breadcrumbs from "../../../../components/Breadcrumbs";
 import NutritionFacts, { CholesterolNote } from "../../../../components/NutritionFacts";
+import { Icon } from "../../../../components/Icons";
+
+export const dynamicParams = false;
 
 export async function generateStaticParams() {
   return ELIGIBLE_PRODUCTS.map((p) => ({ category: p.category, item: p.slug }));
@@ -28,12 +31,12 @@ export async function generateMetadata({ params }: { params: Promise<{ category:
   if (!product) return {};
   const config = allConfigurations(product)[0];
   const panel = displayPanel(config);
+  const title = /whataburger/i.test(product.name) ? product.name : `Whataburger ${product.name}`;
   return pageMetadata({
     path: productPagePath(product),
-    // No site-name suffix here: the root layout's title template appends
-    // "| Whataburger Menu Guide" — including it in the string doubled it.
-    title: `${product.name} — Price, Calories & Nutrition`,
-    description: `${product.description} Verified at Whataburger #111, Corpus Christi, TX on ${product.evidence.verifiedOn}: ${config.priceUsd !== null ? `${fmt(config.priceUsd)}` : "price"}${panel ? ` and ${panel.calories} Cal` : ""} for the default configuration, with full nutrition, ingredients and allergens.`,
+    title: `${title} – Price & Calories`,
+    image: PRODUCT_IMAGES[product.id],
+    description: `${product.name} at Whataburger #111 in Corpus Christi, TX (${product.evidence.verifiedOn}) — ${config.priceUsd !== null ? fmt(config.priceUsd) : "check local price"}${panel ? ` and ${panel.calories} Cal` : ""}. See serving options and allergen information.`,
   });
 }
 
@@ -191,46 +194,52 @@ export default async function ProductPage({ params }: { params: Promise<{ catego
           { name: product.name },
         ]}
       />
+      <div className="category-intro product-intro"><div>
       <div className="flex flex-wrap items-center gap-2">
         <span className="rounded-full bg-orange-100 px-2 py-0.5 text-xs font-semibold text-orange-800">{cat?.label}</span>
         {product.limitedTime && (
-          <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-900">Limited time — verify availability</span>
+          <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-900">Seasonal · Check local availability</span>
         )}
         <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-800">Verified at Store #111</span>
       </div>
       <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-charcoal md:text-4xl">{product.name}</h1>
       <p className="mt-3 max-w-3xl leading-relaxed text-stone-600">{product.description}</p>
-      <p className="mt-2 max-w-3xl text-sm leading-relaxed text-stone-500">{product.availabilityNote}</p>
+      <p className="mt-2 max-w-3xl text-sm leading-relaxed text-stone-500">
+        {product.limitedTime ? "This is a past price check. Ask your restaurant if the item is still available." : product.availabilityNote}
+      </p>
       {product.aliases && product.aliases.length > 0 && (
         <p className="mt-1 text-sm text-stone-500">Also recorded as: {product.aliases.join(", ")}.</p>
       )}
 
-      <aside className="mt-6 rounded-2xl bg-amber-50 p-5 text-sm leading-relaxed text-stone-700" aria-label="Reference store disclosure">
-        <strong className="text-charcoal">Reference store:</strong> the price and nutrition on this page were
-        verified at <strong>Whataburger #111, 1521 Airline Rd, Corpus Christi, TX 78412, USA</strong> on{" "}
-        <strong>{product.evidence.verifiedOn}</strong>. Prices vary by location and can change; your store
-        may differ. <Link href="/locations" className="font-semibold text-orange-700 hover:underline">Why prices vary by store →</Link>
+      <div className="mt-5 flex flex-wrap items-center gap-4">
+        <strong className="text-3xl font-black text-orange-700">{configs[0].priceUsd !== null ? fmt(configs[0].priceUsd) : "Check price"}</strong>
+        {displayPanel(configs[0]) && <span className="font-bold">{displayPanel(configs[0])?.calories} Cal</span>}
+        {configs.length > 1 && <span>{configs[0].label}</span>}
+        {configs[0].priceUsd !== null && <Link prefetch={false}
+          href={"/meal-calculator?item=" + encodeURIComponent(product.id + ":" + configs[0].id)}
+          className="rounded-full bg-orange-700 px-4 py-3 text-sm font-bold text-white hover:bg-orange-800">
+          Start a meal with this item
+        </Link>}
+      </div>
+      <div className="mt-5 flex flex-wrap gap-4 font-semibold text-orange-800">
+        <a href="#nutrition-h">Nutrition ↓</a><a href="#ingredients-h">Ingredients ↓</a><a href="#allergens-h">Allergens ↓</a>
+      </div>
+      </div>
+      <figure>
+        <div className="intro-photo">
+          <Image src={PRODUCT_IMAGES[product.id].src} alt={PRODUCT_IMAGES[product.id].alt}
+            fill preload fetchPriority="high" sizes="(min-width: 1250px) 540px, (min-width: 768px) 43vw, 95vw" />
+        </div>
+        <figcaption className="mt-2 text-xs text-stone-500">{ILLUSTRATIVE_CAPTION}</figcaption>
+      </figure>
+      </div>
+      <aside className="mt-6 surface-card p-4 text-sm leading-relaxed text-stone-700" aria-label="Reference store disclosure">
+        <strong>Whataburger #111, 1521 Airline Rd, Corpus Christi, TX</strong> · Checked {product.evidence.verifiedOn} · Prices vary by location.{" "}
+        <Link href="/locations" className="font-semibold text-orange-700 hover:underline">Why prices vary →</Link>
       </aside>
-
-      {PRODUCT_IMAGES[product.id] && (
-        <figure className="mt-8">
-          <div className="relative aspect-[16/9] w-full overflow-hidden rounded-3xl shadow-sm md:aspect-[16/7]">
-            <Image
-              src={PRODUCT_IMAGES[product.id].src}
-              alt={PRODUCT_IMAGES[product.id].alt}
-              fill
-              priority
-              sizes="(min-width: 1152px) 1152px, 100vw"
-              className="object-cover"
-            />
-          </div>
-          <figcaption className="mt-2 text-xs text-stone-500">{ILLUSTRATIVE_CAPTION}</figcaption>
-        </figure>
-      )}
-
-      <section className="mt-10" aria-labelledby="price-h">
+      <section className="mt-8" aria-labelledby="price-h">
         <h2 id="price-h" className="text-2xl font-bold text-charcoal">Price &amp; configurations</h2>
-        <div className="mt-4 overflow-x-auto rounded-2xl border border-orange-100 bg-white shadow-sm">
+        <div tabIndex={0} role="region" aria-labelledby="price-h" className="mt-4 overflow-x-auto surface-card">
           <table className="w-full min-w-[480px] text-left text-sm">
             <caption className="sr-only">{product.name} configurations with verified prices at Whataburger #111</caption>
             <thead>
@@ -268,7 +277,7 @@ export default async function ProductPage({ params }: { params: Promise<{ catego
         {configs.map((c) => {
           const panel = displayPanel(c);
           return (
-            <div key={c.id} className="mt-5 rounded-2xl border border-orange-100 bg-white p-5 shadow-sm">
+            <div key={c.id} className="mt-5 surface-card p-5">
               <h3 className="font-semibold text-charcoal">{c.label}</h3>
               {panel ? (
                 <div className="mt-3"><NutritionFacts panel={panel} /></div>
@@ -291,7 +300,7 @@ export default async function ProductPage({ params }: { params: Promise<{ catego
         <AllergensBlock configs={configs} />
       </section>
 
-      <section className="mt-10 rounded-2xl border border-orange-100 bg-white p-6" aria-labelledby="source-h">
+      <section className="mt-10 surface-card p-6" aria-labelledby="source-h">
         <h2 id="source-h" className="text-xl font-bold text-charcoal">Source &amp; verification</h2>
         <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-3">
           <div>
@@ -337,12 +346,15 @@ export default async function ProductPage({ params }: { params: Promise<{ catego
               const rc = allConfigurations(r)[0];
               const rp = displayPanel(rc);
               return (
-                <Link key={r.id} href={productPagePath(r)} className="rounded-2xl border border-orange-100 bg-white p-4 shadow-sm transition hover:shadow-md">
-                  <h3 className="font-bold text-charcoal">{r.name}</h3>
-                  <p className="mt-1 text-sm text-stone-500">
-                    {rc.priceUsd !== null ? fmt(rc.priceUsd) : "Price varies"}
-                    {rp ? ` · ${rp.calories} Cal` : ""}
-                  </p>
+                <Link key={r.id} href={productPagePath(r)} className="surface-card card-link guide-card">
+                  <div>
+                    <h3 className="font-bold leading-snug">{r.name}</h3>
+                    <p className="mt-1 text-sm text-stone-600">
+                      <b className="text-orange-800">{rc.priceUsd !== null ? fmt(rc.priceUsd) : "Price varies"}</b>
+                      {rp ? ` · ${rp.calories} Cal` : ""}
+                    </p>
+                  </div>
+                  <span className="card-arrow"><Icon name="arrow" size={16} /></span>
                 </Link>
               );
             })}

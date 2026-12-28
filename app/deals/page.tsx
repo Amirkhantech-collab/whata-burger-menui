@@ -1,18 +1,26 @@
 import Link from "next/link";
 import { pageMetadata, jsonLd, breadcrumbLd, faqLd } from "../../lib/seo";
 import Breadcrumbs from "../../components/Breadcrumbs";
+import PageIntro from "../../components/PageIntro";
+import { Icon } from "../../components/Icons";
+import { PRODUCT_IMAGES } from "../../lib/menu/images";
 
 export const metadata = pageMetadata({
   path: "/deals",
-  title: "Whataburger Deals, Whatadeals & App Rewards",
+  image: PRODUCT_IMAGES.jr,
+  title: "Whataburger Deals, Specials & App Rewards",
   description:
-    "See what Whataburger announced for More for $4, how the Rewards sign-up offer works, and where to check local app deals and coupons.",
+    "Check local Whataburger deals and Rewards offers. See More for $4 launch terms, A.1. Thick & Hearty starting prices and how to verify a coupon.",
 });
 
 const FAQS = [
   {
-    q: "Where can I check current Whataburger deals?",
-    a: "Check Whataburger's official benefits page, app, and current company announcements. Confirm the offer's dates, eligibility, location, and ordering requirements before you order.",
+    q: "Where can I see Whataburger deals today?",
+    a: "Sign in to the Whataburger app and select your restaurant. Check your Rewards offers and the local Whatadeals menu. Confirm the date, location and ordering method for any deal before checkout.",
+  },
+  {
+    q: "How do I check a Whataburger coupon or promo code?",
+    a: "Read the original offer’s expiration date, eligible items and how it must be redeemed. A printed coupon, a promo code and an app reward can have different terms. Check that the discount appears in your order total before paying.",
   },
   {
     q: "Does Whataburger have a daily Happy Hour?",
@@ -35,30 +43,47 @@ export default function DealsPage() {
       )}
       {jsonLd(faqLd(FAQS))}
       <Breadcrumbs crumbs={[{ name: "Home", href: "/" }, { name: "Deals & Offers" }]} />
-      <h1 className="text-3xl font-extrabold tracking-tight text-charcoal md:text-4xl">
-        Whataburger Deals, Coupons &amp; Offers
-      </h1>
-      <p className="mt-3 max-w-3xl leading-relaxed text-stone-600">
-        Check the Whataburger app for Rewards offers and your selected restaurant’s
-        menu for Whatadeals. App offers can depend on your account. Value-menu
-        prices and participation can vary by restaurant.
-      </p>
+      <PageIntro title="Whataburger Deals & Specials" image={PRODUCT_IMAGES.jr} tone="dark"
+        description="Find announced Whatadeals, limited-time menu specials and the Rewards sign-up offer. Select your restaurant in the Whataburger app to check today’s deals and your account offers."
+        actions={<>
+          <a href="#value-menu"><Icon name="tag" size={17} /> Whatadeals</a>
+          <a href="#official-sources"><Icon name="info" size={17} /> App rewards</a>
+        </>} />
 
       <aside
-        className="mt-4 rounded-lg border border-orange-200 bg-orange-50 px-4 py-3 text-sm leading-relaxed text-stone-700"
+        className="reference-line"
         aria-label="Offer verification note"
       >
-        <strong className="text-charcoal">Public sources reviewed December 19, 2026.</strong>{" "}
-        Open your account and select a restaurant to see the offers available to you.
+        <Icon name="clock" size={16} />
+        <span>Offer sources reviewed December 29, 2026. Confirm availability with your restaurant.</span>
       </aside>
 
-      <section className="mt-8" aria-labelledby="official-sources">
-        <h2 id="official-sources" className="text-xl font-bold text-charcoal">
-          Where to check current Whataburger offers
+      <section id="a1" className="mt-5" aria-labelledby="a1-title">
+        <h2 id="a1-title" className="text-2xl font-bold">A.1. Thick &amp; Hearty Burger and toffee specials</h2>
+        <p className="mt-2 max-w-3xl text-stone-600">
+          Whataburger announced a limited run starting <strong>December 29, 2026</strong>.
+          These are advertised starting prices. Check your restaurant for participation and local prices.
+        </p>
+        <dl className="offer-grid">
+          {[
+            ["A.1. Burger", "$9.99"], ["A.1. Jr. Burger", "$7.99"],
+            ["A.1. Chicken Sandwich", "$7.99"], ["A.1. Jr. Chicken Sandwich", "$6.00"],
+            ["A.1. Burger Wrap", "$4.00"], ["A.1. Fries", "$4.59"],
+            ["Brown Butter Toffee Shake", "$3.99"], ["Toffee Iced Coffee · 16 oz", "$2.99"],
+            ["Toffee Iced Coffee · 20 oz", "$3.49"],
+          ].map(([name, price]) => <div key={name} className="surface-card"><dt>{name}</dt><dd>From {price}</dd></div>)}
+        </dl>
+        <a className="font-semibold text-orange-800 hover:underline" href="https://stories.whataburger.com/return-of-the-a1-thick-hearty-burger/">See Whataburger’s launch announcement ↗</a>
+      </section>
+
+      <section className="mt-6" aria-labelledby="official-sources">
+        <h2 id="official-sources" className="flex items-center gap-2 text-xl font-bold text-charcoal">
+          <Icon name="pin" />
+          Where to check local Whataburger deals and app rewards
         </h2>
         <div className="mt-3 grid gap-3 md:grid-cols-2">
-          <article className="rounded-xl border border-orange-100 bg-white p-5">
-            <h3 className="font-bold text-charcoal">Free Whataburger sign-up reward</h3>
+          <article className="surface-card p-5">
+            <h3 className="flex items-center gap-3 text-lg font-bold"><span className="card-icon"><Icon name="tag" size={18} /></span>Free burger with Whataburger Rewards sign-up</h3>
             <p className="mt-2 text-sm leading-relaxed text-stone-600">
               Whataburger advertises a free Whataburger for new Rewards members.
               Create an account through the app and check the reward for its
@@ -79,8 +104,8 @@ export default function DealsPage() {
               See Whataburger’s sign-up offer details
             </a>
           </article>
-          <article className="rounded-xl border border-orange-100 bg-white p-5">
-            <h3 className="font-bold text-charcoal">Official announcements</h3>
+          <article className="surface-card p-5">
+            <h3 className="flex items-center gap-3 text-lg font-bold"><span className="card-icon"><Icon name="book" size={18} /></span>Official announcements</h3>
             <p className="mt-2 text-sm leading-relaxed text-stone-600">
               The newsroom publishes limited-time promotions and seasonal menu
               launches. Use the announcement to check the dates and terms, then
@@ -98,9 +123,9 @@ export default function DealsPage() {
         </div>
       </section>
 
-      <section className="mt-8 rounded-xl border border-orange-100 bg-white p-5" aria-labelledby="offer-checklist">
+      <section className="mt-6 surface-card p-4" aria-labelledby="offer-checklist">
         <h2 id="offer-checklist" className="text-xl font-bold text-charcoal">
-          Check these details before you order
+          What to check before using a coupon or app offer
         </h2>
         <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-relaxed text-stone-600">
           <li>Start and end dates, plus any time-of-day limits.</li>
@@ -111,8 +136,9 @@ export default function DealsPage() {
         </ul>
       </section>
 
-      <section className="mt-8 rounded-xl bg-amber-50 p-5" aria-labelledby="value-menu">
-        <h2 id="value-menu" className="text-lg font-bold text-charcoal">
+      <section className="mt-6 surface-card surface-card--tint p-4 sm:p-5" aria-labelledby="value-menu">
+        <h2 id="value-menu" className="flex items-center gap-2 text-xl font-bold text-charcoal">
+          <Icon name="tag" />
           Whatadeals and the More for $4 menu
         </h2>
         <p className="mt-2 text-sm leading-relaxed text-stone-700">
@@ -155,6 +181,12 @@ export default function DealsPage() {
         </div>
       </section>
 
+      <section id="seasonal-archive" className="mt-6 surface-card p-4" aria-labelledby="seasonal-title">
+        <h2 id="seasonal-title" className="text-xl font-bold">Past seasonal specials</h2>
+        <p className="mt-2 text-sm leading-relaxed text-stone-700">Whataburger announced the Bacon Wrangler Double and Bacon Wrangler Chicken for August 18, 2026. Check the current restaurant menu if you’re looking for a return.</p>
+        <Link href="/bacon-wrangler" className="mt-2 inline-block text-sm font-semibold text-orange-800 hover:underline">Compare the Bacon Wrangler launch builds and prices</Link>
+      </section>
+
       <nav className="mt-8 flex flex-wrap gap-x-5 gap-y-2 border-t border-orange-100 pt-4 text-sm" aria-label="Related guides">
         <Link href="/menu-prices" className="font-semibold text-orange-800 hover:underline">
           Whataburger menu prices
@@ -164,6 +196,12 @@ export default function DealsPage() {
         </Link>
         <Link href="/menu" className="font-semibold text-orange-800 hover:underline">
           Browse the menu
+        </Link>
+        <Link href="/gift-cards" className="font-semibold text-orange-800 hover:underline">
+          Gift cards and balance help
+        </Link>
+        <Link href="/happy-hour" className="font-semibold text-orange-800 hover:underline">
+          Happy Hour and offer times
         </Link>
       </nav>
     </>

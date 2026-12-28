@@ -3,9 +3,13 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev -H localhost",
     "dev:network": "next dev -H 0.0.0.0",
     "build": "next build",
+    "build:hostinger": "node scripts/hostinger.mjs",
+    "preview:hostinger": "node scripts/preview.mjs",
+    "open:clean": "node scripts/open-clean.mjs",
+    "check:browser": "node scripts/check-browser.mjs",
     "start": "next start",
     "lint": "eslint",
     "test": "tsc -p tsconfig.test.json && node --test .test-build/tests/data.test.js",
@@ -20,12 +24,17 @@
     "react-dom": "19.3.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@fontsource-variable/dm-sans": "^6.0.0",
+    "@fontsource/anton": "^6.0.0",
     "@tailwindcss/turbopack": "^4",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.5.3",
+    "playwright-core": "^1.66.1",
+    "sharp": "^0.35.6",
     "tailwindcss": "^4",
     "typescript": "^5"
   }

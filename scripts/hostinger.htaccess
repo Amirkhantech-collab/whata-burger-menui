@@ -1,0 +1,22 @@
+# Hostinger static export. Use at the domain root with HTTPS enabled in hPanel.
+Options -Indexes
+DirectoryIndex index.html
+ErrorDocument 404 /404.html
+
+Header always set X-Content-Type-Options "nosniff"
+Header always set X-Frame-Options "DENY"
+Header always set Referrer-Policy "strict-origin-when-cross-origin"
+Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), magnetometer=(), gyroscope=(), accelerometer=()"
+
+<FilesMatch "\.(html|xml|txt)$">
+  Header set Cache-Control "no-cache"
+</FilesMatch>
+<FilesMatch "\.(css|js|woff2)$">
+  Header set Cache-Control "public, max-age=31536000, immutable"
+</FilesMatch>
+<FilesMatch "\.(webp|jpg|ico)$">
+  Header set Cache-Control "public, max-age=604800"
+</FilesMatch>
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/javascript application/javascript application/json text/plain application/xml text/xml
+</IfModule>

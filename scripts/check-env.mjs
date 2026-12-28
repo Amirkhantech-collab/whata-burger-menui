@@ -16,6 +16,9 @@
  */
 import { readFileSync, existsSync } from "node:fs";
 
+import nextEnv from "@next/env";
+nextEnv.loadEnvConfig(process.cwd(), false);
+
 let failures = 0;
 let warnings = 0;
 const fail = (m) => { console.log(`FAIL  ${m}`); failures++; };
@@ -29,7 +32,8 @@ if (siteUrl === undefined) {
   try {
     const u = new URL(siteUrl);
     if (u.protocol !== "https:") fail("NEXT_PUBLIC_SITE_URL must use https:// in production.");
-    else if (siteUrl.endsWith("/")) fail("NEXT_PUBLIC_SITE_URL must not end with a trailing slash.");
+    else if (siteUrl !== u.origin) fail("Use just the HTTPS origin, without a path or trailing slash.");
+    else if (/(^|\.)example\.com$/i.test(u.hostname)) warn("Replace the example domain before deployment.");
     else pass("NEXT_PUBLIC_SITE_URL is a valid https URL with no trailing slash.");
   } catch {
     fail("NEXT_PUBLIC_SITE_URL is not a valid URL.");
@@ -38,9 +42,10 @@ if (siteUrl === undefined) {
 
 const email = process.env.NEXT_PUBLIC_CONTACT_EMAIL;
 if (email === undefined) {
-  warn("NEXT_PUBLIC_CONTACT_EMAIL is not set — the placeholder fallback (hello@example.com) will be shown on the Contact page.");
-} else if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
-  pass("NEXT_PUBLIC_CONTACT_EMAIL looks like an email address.");
+  warn("NEXT_PUBLIC_CONTACT_EMAIL is not set — the draft email form will remain hidden.");
+} else if (/^[a-z0-9._+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(email)) {
+  if (/@example\.com$/i.test(email)) warn("Replace the example inbox before deployment.");
+  else pass("NEXT_PUBLIC_CONTACT_EMAIL looks like an email address.");
 } else {
   fail("NEXT_PUBLIC_CONTACT_EMAIL does not look like an email address.");
 }

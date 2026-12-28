@@ -34,6 +34,11 @@ export const HERO_IMAGE: SiteImage = img(
   "Illustrative photograph of a double cheeseburger with melted cheese, lettuce and tomato on a dark slate board"
 );
 
+export const GUIDE_IMAGES = {
+  group: img("guide-group-ordering.jpg", "Illustration of wrapped burgers, fries, onion rings and toppings on a shared table"),
+  sauces: img("guide-sauces.jpg", "Illustration of four dipping sauces with fries and onion rings"),
+};
+
 /** Category artwork, keyed by category slug (lib/site CATEGORIES). */
 export const CATEGORY_IMAGES: Record<string, SiteImage> = {
   burgers: img("prod-double-burger.jpg", "Illustrative photograph of a double cheeseburger with melted cheese"),
@@ -41,7 +46,7 @@ export const CATEGORY_IMAGES: Record<string, SiteImage> = {
   chicken: img("cat-chicken.jpg", "Illustrative photograph of a crispy chicken sandwich with fries"),
   sides: img("cat-sides.jpg", "Illustrative photograph of french fries and onion rings with dipping sauces"),
   "drinks-shakes": img("cat-drinks.jpg", "Illustrative photograph of milkshakes, a soft drink and iced tea on a diner counter"),
-  desserts: img("prod-cinnamon-roll.jpg", "Illustrative cinnamon roll used as Desserts category artwork; not a verified dessert-menu listing"),
+  desserts: img("cat-desserts.jpg", "Illustrative photo of a hot apple pie, a chocolate chip cookie and a brownie on a tray"),
   kids: img("prod-jr-burger.jpg", "Illustrative junior burger and fries used as Kids category artwork; not a verified kids-meal listing"),
 };
 

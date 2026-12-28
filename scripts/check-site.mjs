@@ -29,12 +29,26 @@ else {
   const xml = await sm.text();
   const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
   console.log(`Sitemap lists ${locs.length} URLs.`);
+  if (locs.length === 0 || new Set(locs).size !== locs.length) fail("Empty or duplicate sitemap entries");
+  const titles = new Set();
+  const deployed = base.startsWith("https://");
+  if (deployed && locs.some(loc => new URL(loc).origin !== new URL(base).origin)) fail("Sitemap domain differs from the deployed site");
+  const links = new Set(locs.map(loc => new URL(loc).pathname.replace(/\/$/, "")));
   let bad = 0;
   for (const loc of locs) {
     const path = loc.replace(/^https?:\/\/[^/]+/, "") || "/";
     const res = await fetch(base + path);
     const body = await res.text();
     const canonical = body.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
+    const title = body.match(/<title>([^<]+)<\/title>/)?.[1];
+    if (deployed && (/noindex/i.test(res.headers.get("x-robots-tag") || "") || /<meta name="robots" content="[^"]*noindex/i.test(body))) fail(`${path} indexing disabled`);
+    if (!title || titles.has(title)) fail(`${path} missing or duplicate page title`);
+    titles.add(title);
+    if ((body.match(/<h1\b/g) ?? []).length !== 1 || !body.includes('name="description"') || !body.includes('property="og:image"')) fail(`${path} incomplete SEO`);
+    if (/bis_skin_checked|bis_register|__processed_/.test(body)) fail(`${path} injected attributes in HTML`);
+    for (const [, href] of body.matchAll(/<a [^>]*href="(\/[^"#?]*)/g)) {
+      if (!links.has(href.replace(/\/$/, ""))) fail(`${path} unexpected internal link to ${href}`);
+    }
     if (res.status !== 200) { fail(`${path} returned ${res.status}`); bad++; }
     // Compare with trailing slashes normalized: the homepage canonical is
     // the bare origin while its sitemap <loc> carries a trailing slash —

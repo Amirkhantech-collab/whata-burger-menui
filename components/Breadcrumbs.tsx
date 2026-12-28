@@ -2,7 +2,7 @@ import Link from "next/link";
 
 export default function Breadcrumbs({ crumbs }: { crumbs: { name: string; href?: string }[] }) {
   return (
-    <nav aria-label="Breadcrumb" className="mb-4 text-sm text-stone-500">
+    <nav aria-label="Breadcrumb" className="mb-3 text-sm text-stone-500">
       <ol className="flex flex-wrap gap-1">
         {crumbs.map((c, i) => (
           <li key={c.name} className="flex gap-1">

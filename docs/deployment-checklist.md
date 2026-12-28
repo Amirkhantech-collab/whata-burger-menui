@@ -1,3 +1,5 @@
+> For shared hosting use [the Hostinger export procedure](hostinger.md). The Next.js server directions below apply to Node hosting.
+
 # Deployment checklist — Whataburger Menu Guide
 
 Rewritten November 23, 2026 for the finished website (78-page production build, 66 sitemap URLs). This checklist assumes the owner already has a hosting arrangement and a domain — it does not select or recommend providers. The step-by-step companion is `docs/operations/production-owner-runbook.md` (§9), which explains each live check in plain language. **Do not deploy with placeholder values still in place.**

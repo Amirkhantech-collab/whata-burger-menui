@@ -2,6 +2,12 @@
 
 This project is a finished Next.js website. You can run it locally to browse it, inspect it, or develop it further. Nothing in this guide deploys it to the internet.
 
+## Clean browser check
+
+The two React warnings in the December 26 log contain extra `bis_skin_checked`, `bis_register` and `__processed_…` attributes. The extension ID prefix in the log matches [Urban VPN Proxy](https://chromewebstore.google.com/detail/urban-vpn-proxy/eppiocemhmnlbhjplcgkofciiegomcon). The attribute names alone cannot identify a specific extension. Open the local site with `npm run open:clean -- http://localhost:3001` using the port printed by Next.js. This starts a temporary Chrome profile and leaves your regular settings untouched. To keep using your normal profile, check [Chrome’s extension site access settings](https://support.google.com/chrome_webstore/answer/2664769?hl=en) and reload after restricting the extension. Investigate any warnings that persist in a clean profile.
+
+For the shared-hosting build and local preview, follow [the Hostinger guide](docs/hostinger.md).
+
 ## What you need
 
 - **Node.js 20.9 or newer** (the project was built and verified on Node 24). If you don't have it: download the **LTS** installer from https://nodejs.org, run it, then close and reopen PowerShell. Check your version any time with:

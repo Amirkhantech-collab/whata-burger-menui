@@ -15,7 +15,7 @@ All files live in `public/images/` (self-hosted, served through Next.js image op
 | Category: Chicken | `cat-chicken.jpg` | AI-generated for this project | Original generated asset | Illustrative |
 | Category: Sides | `cat-sides.jpg` | AI-generated for this project | Original generated asset | Illustrative |
 | Category: Drinks & Shakes | `cat-drinks.jpg` | AI-generated for this project | Original generated asset | Illustrative |
-| Category: Desserts | `prod-cinnamon-roll.jpg` | Existing AI-generated item artwork, reused as category illustration | Original generated asset | Illustrative; does not imply a verified dessert listing |
+| Desserts | `cat-desserts.jpg` | AI illustration created December 27, 2026. Apple pie, cookie and brownie on a tray, encoded at 1200 × 800 | Original generated asset | Illustrative |
 | Category: Kids | `prod-jr-burger.jpg` | Existing AI-generated Jr. burger artwork, reused as category illustration | Original generated asset | Illustrative; does not imply a verified kids-meal listing |
 
 ## Product images (menu cards + product pages)
@@ -63,4 +63,4 @@ At the owner's direction, image coverage was completed. 36 further AI-generated 
 
 On December 18, 2026, the existing cinnamon-roll and Jr. burger illustrations were also assigned to the Desserts and Kids category cards. These categories still have no verified listings; the alt text explicitly avoids implying otherwise. No external images were downloaded and no new image files were added.
 
-Total site imagery: **56 files** (1 hero, 7 category placements — 4 dedicated category images and 3 reuses of product images — 48 product files, and 3 family files). The imagery regression test enforces self-hosted, alt-texted files and coverage for every eligible product, current family, and category artwork.
+The December 27 update adds the dessert tray. There are 57 source images, including one hero, five dedicated category images, 48 products and three drink families. The burger and kids’ categories reuse product images. The Hostinger build generates responsive WebP sizes and thumbnails.

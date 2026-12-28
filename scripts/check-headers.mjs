@@ -24,7 +24,9 @@ for (const p of paths) {
   const res = await fetch(base + p);
   const h = res.headers;
   console.log(`\n== ${p} (HTTP ${res.status}) ==`);
+  expect(res.status === 200, "Page responds successfully");
   const csp = h.get("content-security-policy") ?? "";
+  expect(!csp.includes("unsafe-eval"), "Production scripts cannot use eval");
   expect(csp.includes("frame-ancestors 'none'"), "CSP frame-ancestors 'none'");
   expect(csp.includes("object-src 'none'"), "CSP object-src 'none'");
   expect(csp.includes("default-src 'self'"), "CSP default-src 'self'");

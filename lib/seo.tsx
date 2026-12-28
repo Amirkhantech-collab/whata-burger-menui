@@ -1,11 +1,15 @@
 import type { Metadata } from "next";
-import { canonical, SITE_NAME } from "./site";
+import { canonical, SITE_NAME, SITE_URL } from "./site";
+import { HERO_IMAGE, type SiteImage } from "./menu/images";
 
 export function pageMetadata(opts: {
   path: string;
   title: string;
   description: string;
+  image?: SiteImage;
 }): Metadata {
+  const image = opts.image ?? HERO_IMAGE;
+  const url = SITE_URL + image.src;
   return {
     title: opts.title,
     description: opts.description,
@@ -16,6 +20,14 @@ export function pageMetadata(opts: {
       url: canonical(opts.path),
       siteName: SITE_NAME,
       type: "website",
+      locale: "en_US",
+      images: [{ url, alt: image.alt }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: opts.title,
+      description: opts.description,
+      images: [{ url, alt: image.alt }],
     },
     robots: { index: true, follow: true },
   };

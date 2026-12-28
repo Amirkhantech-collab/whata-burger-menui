@@ -5,12 +5,12 @@ Baseline: Phase 7 + documentation cleanup (commit `4e8fee7`). Date: November 23,
 
 ## 1. Hydration error — root cause and evidence
 
-**Conclusion: the mismatch is caused by the owner's browser extension (Bitdefender), not by the application. No application fix was needed or made.** The Phase 7 finding was re-verified this phase with stronger, whole-site evidence:
+**Conclusion: the mismatch is caused by the owner's browser extension (see the corrected attribution below), not by the application. No application fix was needed or made.** The Phase 7 finding was re-verified this phase with stronger, whole-site evidence:
 
 - **Server output is clean everywhere.** The raw HTML of **all 66 sitemap pages** from the production server, plus 9 representative pages from the development server, was scanned for `bis_skin_checked`, `bis_register`, `__processed_`, and any `bis_` attribute: **zero occurrences on every page in both modes.** The server never emits these attributes.
 - **Source audit is clean.** A full search of `app/`, `components/`, and `lib/` found **no** `Date.now()`, `Math.random()`, `typeof window`/`document` render branches, `localStorage`/`sessionStorage`, locale-dependent formatting, or `navigator` use in any rendering path. The only `new Date()` calls in the codebase are fixed literal dates in `app/sitemap.ts` ("2026-11-22", "2026-11-23"), which are deterministic and not part of any hydrated page.
 - **Client components inspected individually:** `SearchBox` (initial state is a fixed empty string; identical first render on server and client), `Faq` (pure server component over native `<details>`), `MenuCard`, `CategoryFilter`, `PriceTable`, `CompareTool`, `ContactForm` — all render deterministic initial output. No third-party scripts run on the site; the only inline scripts are Next.js's own framework payload.
-- **Attribution:** the `bis_` prefix belongs to Bitdefender's browser extension, which stamps attributes onto DOM elements after the HTML arrives but before React hydrates; React then reports the mismatch against whichever component contains the stamped element — which is why reports point at the layout, hero, SearchBox, MenuCards, and FAQ alike, and why a report naming `app/page.tsx:45` does not identify a root cause in that file (line 45 sits inside ordinary hero markup whose server output is verified clean).
+- **Correction on December 26, 2026.** The two React warnings in the December 26 log contain extra `bis_skin_checked`, `bis_register` and `__processed_…` attributes. The extension ID prefix in the log matches [Urban VPN Proxy](https://chromewebstore.google.com/detail/urban-vpn-proxy/eppiocemhmnlbhjplcgkofciiegomcon). The attribute names alone cannot identify a specific extension. Open the local site with `npm run open:clean -- http://localhost:3001` using the port printed by Next.js. This starts a temporary Chrome profile and leaves your regular settings untouched. To keep using your normal profile, check [Chrome’s extension site access settings](https://support.google.com/chrome_webstore/answer/2664769?hl=en) and reload after restricting the extension. Investigate any warnings that persist in a clean profile.
 - **`suppressHydrationWarning` appears nowhere in the codebase (count: 0)** and was not added. No components were removed, no hydration disabled, no security policy weakened.
 
 ## 2. Files changed for hydration fixes
@@ -26,7 +26,7 @@ Findings: as §1 — extension-injected attributes (`bis_skin_checked`, `bis_reg
 2. Make sure the dev server is running (`npm run dev`), then visit `http://localhost:3000` in the Incognito window with DevTools → Console open.
 3. The hydration warning should **not** appear. Reload and click through a category page and a product page to confirm.
 4. In a normal window the warning returns — that contrast is the confirmation.
-5. Optional permanent fix for normal windows: in the Bitdefender extension's settings, exclude `localhost` from web protection, or disable the extension for localhost.
+5. Use the clean browser check above to isolate the extension.
 
 A clean-browser test cannot be performed from the development environment (no available browser can reach the local server — the standing limitation recorded since Phase 6B-4), which is why this confirmation is owner-side.
 

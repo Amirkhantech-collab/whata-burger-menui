@@ -13,8 +13,8 @@
 import { execFileSync } from "node:child_process";
 import { createRequire } from "node:module";
 
-execFileSync("npx", ["tsc", "-p", "tsconfig.test.json"], { stdio: "inherit" });
 const require = createRequire(import.meta.url);
+execFileSync(process.execPath, [require.resolve("typescript/bin/tsc"), "-p", "tsconfig.test.json"], { stdio: "inherit" });
 const { ALL_PRODUCTS } = require("../.test-build/lib/menu/index.js");
 
 const DAY = 86400000;

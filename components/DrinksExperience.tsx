@@ -8,7 +8,7 @@ import NutritionFacts, { CholesterolNote } from "./NutritionFacts";
  * The Drinks & Shakes category experience (Phase 6B-2B). Fully
  * server-rendered from the canonical data view model — no client JS,
  * no second copy of the data. Families are presented as families
- * (never as thin per-flavour pages), and every value shown has already
+ * (never as thin per-flavor pages), and every value shown has already
  * passed the view model's field-level publication gates.
  */
 
@@ -63,7 +63,7 @@ function IngredientsBlock({ configs }: { configs: ConfigView[] }) {
           {withIngredients.ingredients!.map((ing, i) => <li key={i}>{ing}</li>)}
         </ul>
         {withIngredients.ingredientsStatus === "shared-list" && (
-          <p className="mt-1 text-xs text-stone-500">This is the shared list the official source shows for this product group; it is not specific to one flavour or size.</p>
+          <p className="mt-1 text-xs text-stone-500">This is the shared list the official source shows for this product group; it is not specific to one flavor or size.</p>
         )}
         {withIngredients.ingredientsNote && <p className="mt-1 text-xs text-stone-500">{withIngredients.ingredientsNote}</p>}
       </div>
@@ -144,7 +144,7 @@ function FamilySection({ family }: { family: ProductView }) {
   return (
     <section id={family.id} className="mt-12 scroll-mt-24" aria-labelledby={`${family.id}-h`}>
       <h2 id={`${family.id}-h`} className="text-2xl font-bold text-charcoal">
-        {family.name} — {family.variants.length} flavours, one family
+        {family.name} · {family.variants.length} flavors
       </h2>
       <p className="mt-2 max-w-3xl leading-relaxed text-stone-600">{family.description}</p>
       <p className="mt-1 text-sm text-stone-500">
@@ -155,6 +155,7 @@ function FamilySection({ family }: { family: ProductView }) {
           <div className="relative aspect-[16/7] w-full overflow-hidden rounded-3xl shadow-sm md:aspect-[16/5]">
             <Image
               src={FAMILY_IMAGES[family.id].src}
+              loading={family.id === "soft-drink" ? "eager" : "lazy"}
               alt={FAMILY_IMAGES[family.id].alt}
               fill
               sizes="(min-width: 1152px) 1152px, 100vw"
@@ -165,28 +166,28 @@ function FamilySection({ family }: { family: ProductView }) {
         </figure>
       )}
       {partial && (
-        <p className="mt-3 max-w-3xl rounded-xl bg-amber-50 p-4 text-sm leading-relaxed text-stone-700">
+        <p className="mt-3 max-w-3xl surface-card surface-card--tint p-4 text-sm leading-relaxed text-stone-700">
           <strong>Verification in progress:</strong> full nutrition panels are verified for {variantsWithPanel} of{" "}
           {family.variants.length} variants in this family. For the rest, only the prices and headline
           calories shown below have been read from the official source — no full panels are published for
           them yet, and no values are interpolated.
         </p>
       )}
-      <div className="mt-5 overflow-x-auto rounded-2xl border border-orange-100 bg-white shadow-sm">
-        <table className="w-full min-w-[560px] text-left text-sm">
-          <caption className="sr-only">{family.name} flavours with verified prices and calories by size at Whataburger #111</caption>
+      <div role="region" aria-label={`${family.name} by size`} tabIndex={0} className="mt-5 overflow-x-auto surface-card">
+        <table className="drink-prices w-full text-left text-sm">
+          <caption className="sr-only">{family.name} flavors with verified prices and calories by size at Whataburger #111</caption>
           <thead>
             <tr className="border-b border-orange-100 bg-orange-50 text-charcoal">
-              <th scope="col" className="px-4 py-3 font-bold">Flavour</th>
+              <th scope="col" className="px-4 py-3 font-bold">Flavor</th>
               {columns.map((col) => <th key={col} scope="col" className="px-4 py-3 font-bold">{col}</th>)}
             </tr>
           </thead>
           <tbody>
             {family.variants.map((v) => (
-              <tr key={v.id} className="border-b border-orange-50 last:border-0 hover:bg-cream">
+              <tr id={family.id + "-" + v.id} key={v.id} className="border-b border-orange-50 last:border-0 hover:bg-cream">
                 <th scope="row" className="px-4 py-3 font-semibold text-charcoal">{v.name}</th>
                 {columns.map((col) => (
-                  <td key={col} className="px-4 py-3"><Cell config={v.configs.find((c) => c.label === col)} /></td>
+                  <td key={col} className="px-4 py-3"><span className="drink-size" aria-hidden="true">{col}</span><Cell config={v.configs.find((c) => c.label === col)} /></td>
                 ))}
               </tr>
             ))}
@@ -195,13 +196,13 @@ function FamilySection({ family }: { family: ProductView }) {
       </div>
       <p className="mt-2 text-xs text-stone-500">
         * Headline calories read from the item page; the full nutrition panel for that size has not been captured yet.
-        A dash means that size was not verified for that flavour — it does not mean the size is unavailable.
+        A dash means that size was not verified for that flavor — it does not mean the size is unavailable.
       </p>
       <div className="mt-5 space-y-3">
         {family.variants.map((v) => (
-          <details key={v.id} className="rounded-2xl border border-orange-100 bg-white p-5 shadow-sm">
+          <details key={v.id} className="surface-card p-5">
             <summary className="cursor-pointer font-semibold text-charcoal">
-              <h3 className="inline text-base font-semibold">{v.name} — full nutrition, allergens &amp; ingredients</h3>
+              <h3 className="inline text-base font-semibold">{v.name} — nutrition, allergens &amp; ingredients</h3>
             </summary>
             <ConfigDetailsGroup configs={v.configs} />
             <div className="mt-4"><IngredientsBlock configs={v.configs} /></div>
@@ -216,11 +217,11 @@ function FamilySection({ family }: { family: ProductView }) {
 
 function StandaloneSection({ product }: { product: ProductView }) {
   return (
-    <section id={product.id} className="scroll-mt-24 rounded-3xl border border-orange-100 bg-white p-6 shadow-sm" aria-labelledby={`${product.id}-h`}>
+    <section id={product.id} className="min-w-0 surface-card p-6" aria-labelledby={`${product.id}-h`}>
       <div className="flex flex-wrap items-center gap-2">
         <h3 id={`${product.id}-h`} className="text-xl font-bold text-charcoal">{product.name}</h3>
         {product.limitedTime && (
-          <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-900">Limited time — verify availability</span>
+          <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-900">Seasonal · Check local availability</span>
         )}
       </div>
       {PRODUCT_IMAGES[product.id] && (
@@ -244,12 +245,12 @@ function StandaloneSection({ product }: { product: ProductView }) {
       <p className="mt-1 text-sm text-stone-500">Verified at Whataburger #111, Corpus Christi, TX on {product.verifiedOn}.</p>
       {product.pageHref && (
         <p className="mt-2">
-          <Link href={product.pageHref} className="text-sm font-semibold text-orange-700 hover:underline">
+          <Link prefetch={false} href={product.pageHref} className="text-sm font-semibold text-orange-700 hover:underline">
             Open the full {product.name} product page →
           </Link>
         </p>
       )}
-      <div className="mt-4 overflow-x-auto">
+      <div role="region" aria-label={`${product.name} prices`} tabIndex={0} className="mt-4 overflow-x-auto">
         <table className="w-full min-w-[480px] text-left text-sm">
           <caption className="sr-only">{product.name} configurations with verified prices at Whataburger #111</caption>
           <thead>
@@ -307,11 +308,9 @@ export default function DrinksExperience({ view }: { view: DrinksView }) {
       <section id="more-drinks" className="mt-14 scroll-mt-24" aria-labelledby="more-drinks-h">
         <h2 id="more-drinks-h" className="text-2xl font-bold text-charcoal">More drinks</h2>
         <p className="mt-2 max-w-3xl leading-relaxed text-stone-600">
-          The standalone drinks — each with its own verified sizes, prices and nutrition. Similar names do
-          not mean identical products: Hot Coffee and Flavored Hot Coffee, for example, are separate
-          products on the official menu and are kept separate here.
+          Compare individual drinks by size. Open an item for more details about ingredients and nutrition.
         </p>
-        <div className="mt-6 grid gap-6 lg:grid-cols-2">
+        <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
           {view.standalones.map((p) => <StandaloneSection key={p.id} product={p} />)}
         </div>
         <CholesterolNote />

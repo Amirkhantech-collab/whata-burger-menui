@@ -1,73 +1,90 @@
 "use client";
-import { useMemo, useState } from "react";
-import Link from "next/link";
-import type { SearchEntry } from "../lib/menu/search-index";
-import { CATEGORIES } from "../lib/site";
 
-/**
- * Client-side menu search over a server-built index of ACTIVE products.
- * Matches product names, approved aliases, family variant (flavour) names
- * and categories. Historical-only products are not in the index and can
- * never appear as current results.
- */
-export default function SearchBox({ index }: { index: SearchEntry[] }) {
+import { useRef, useState } from "react";
+import Link from "next/link";
+import Image from "next/image";
+import type { SearchEntry } from "../lib/menu/search-index";
+import { menuMatcher } from "../lib/menu/match";
+import { Icon } from "./Icons";
+
+const suggestions = ["patty-melt", "honey-butter", "fries", "/meal-calculator", "/menu-prices", "/locations"];
+
+export default function SearchBox({ index, onSelect }: { index: SearchEntry[]; onSelect: () => void }) {
   const [q, setQ] = useState("");
-  const query = q.trim().toLowerCase();
-  const results = useMemo(() => {
-    if (query.length < 2) return [];
-    return index.filter((e) => e.terms.includes(query)).slice(0, 8);
-  }, [index, query]);
-  const matchingCats = useMemo(() => {
-    if (query.length < 2) return [];
-    return CATEGORIES.filter((c) => c.label.toLowerCase().includes(query) || c.blurb.toLowerCase().includes(query));
-  }, [query]);
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(-1);
+  const input = useRef<HTMLInputElement>(null);
+  const results = useRef<HTMLDivElement>(null);
+  const score = menuMatcher(q);
+  const size = q.toLowerCase().match(/\b(kids|small|medium|large)\b/)?.[1];
+  const matches = !open ? [] : q.trim()
+    ? index.map(item => ({ item, rank: score(item.terms, item.label) }))
+      .filter(hit => hit.rank > 0).sort((a, b) => b.rank - a.rank).map(({ item }) => {
+        const quote = size && item.sizes?.[size];
+        return size && quote ? { ...item, ...quote, calories: quote.calories, detail: size[0].toUpperCase() + size.slice(1) + " · " + item.detail } : item;
+      })
+    : suggestions.flatMap(key => index.filter(item => item.key === key));
+
+  function dismiss() {
+    setOpen(false);
+    setActive(-1);
+  }
+
+  function update(value: string) {
+    setQ(value);
+    setActive(-1);
+    setOpen(true);
+    if (results.current) results.current.scrollTop = 0;
+  }
 
   return (
-    <div className="relative w-full min-w-0">
+    <div className="menu-search" role="search"
+      onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) dismiss(); }}>
       <label htmlFor="menu-search" className="sr-only">Search the menu</label>
-      <input
-        id="menu-search"
-        type="search"
-        value={q}
-        onChange={(e) => setQ(e.target.value)}
-        placeholder="Search…"
-        autoComplete="off"
-        className="min-h-11 w-full min-w-0 rounded-xl border border-orange-200 bg-white px-2 py-2 text-xs text-charcoal shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-500 sm:px-3 sm:text-sm"
-      />
-      {query.length >= 2 && (
-        <div className="absolute left-0 right-0 top-full z-30 mt-2 max-h-80 overflow-y-auto rounded-2xl border border-orange-100 bg-white p-4 text-left shadow-md">
-          {results.length === 0 && matchingCats.length === 0 ? (
-            <p className="text-sm text-stone-600">
-              No items matched “{q}”. Try a menu item name like “Patty Melt”, a flavour like “Sprite”, or browse a category below.
-            </p>
-          ) : (
-            <>
-              {matchingCats.length > 0 && (
-                <div className="mb-3">
-                  <p className="text-xs font-bold uppercase tracking-wide text-stone-500">Categories</p>
-                  <ul className="mt-1 space-y-1">
-                    {matchingCats.map((c) => (
-                      <li key={c.slug}><Link className="font-medium text-orange-700 hover:underline" href={`/menu/${c.slug}`}>{c.label} →</Link></li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-              {results.length > 0 && (
-                <>
-                  <p className="text-xs font-bold uppercase tracking-wide text-stone-500">Items</p>
-                  <ul className="mt-1 space-y-1.5">
-                    {results.map((r) => (
-                      <li key={r.key}>
-                        <Link className="text-stone-800 hover:underline" href={r.href}>
-                          {r.label} <span className="text-sm text-stone-500">· {r.detail}</span>
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </>
-              )}
-            </>
-          )}
+      <Icon name="search" />
+      <input id="menu-search" type="search" role="combobox" aria-autocomplete="list"
+        aria-expanded={open} aria-controls={open ? "menu-options" : undefined}
+        aria-activedescendant={active >= 0 ? "suggestion-" + active : undefined}
+        ref={input} value={q} onFocus={() => setOpen(true)} onClick={() => setOpen(true)}
+        onChange={e => update(e.target.value)} placeholder="Search menu…" autoComplete="off"
+        maxLength={100} enterKeyHint="search" spellCheck={false}
+        onKeyDown={e => {
+          if (e.nativeEvent.isComposing) return;
+          if (e.key === "Escape" && open) {
+            e.preventDefault();
+            dismiss();
+          } else if (e.key === "Enter" && open && matches.length) {
+            e.preventDefault();
+            results.current?.querySelectorAll("a")[Math.max(0, active)]?.click();
+          } else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+            e.preventDefault();
+            setOpen(true);
+            if (!matches.length) return;
+            const next = e.key === "ArrowDown" ? (active + 1) % matches.length :
+              (active <= 0 ? matches.length : active) - 1;
+            setActive(next);
+            results.current?.querySelectorAll("a")[next]?.scrollIntoView({ block: "nearest", behavior: "instant" });
+          }
+        }} />
+      {q && <button type="button" aria-label="Clear search" onMouseDown={e => e.preventDefault()}
+        onClick={() => { update(""); input.current?.focus(); }}><Icon name="close" size={18} /></button>}
+      {open && (
+        <div ref={results} className="search-results" onMouseDown={e => e.preventDefault()}>
+          <p role="status">{q.trim() ? matches.length ? matches.length + (matches.length === 1 ? " result" : " results") :
+            "No matches. Try “fries”, “shake” or “locations”." : "Quick picks"}</p>
+          {matches.some(item => item.price) && <p>Store #111 · Nov 22, 2026 · Local prices vary</p>}
+          <div id="menu-options" role="listbox" aria-label="Menu suggestions">
+            {matches.map((item, i) => (
+              <Link prefetch={false} key={item.key} href={item.href}
+                role="option" id={"suggestion-" + i} aria-selected={i === active} tabIndex={-1}
+                onClick={() => { dismiss(); setQ(""); input.current?.blur(); onSelect(); }}>
+                {item.image ? <Image src={item.image} alt="" width={48} height={48} /> :
+                  <i><Icon name={item.href === "/locations" ? "pin" : "arrow"} /></i>}
+                <div><strong>{item.label}</strong><span>{item.detail}</span></div>
+                {item.price && <div className="search-price">{item.price}<span>{item.calories}</span></div>}
+              </Link>
+            ))}
+          </div>
         </div>
       )}
     </div>

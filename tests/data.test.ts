@@ -10,6 +10,8 @@ import {
 } from "../lib/menu/index";
 import { validateMenuData } from "../lib/menu/validate";
 import { MENU_ITEMS } from "../lib/menu-data";
+import { menuMatcher } from "../lib/menu/match";
+import { mealTotals } from "../lib/menu/meal";
 import { buildPriceRows } from "../lib/menu/price-table";
 import { buildDrinksView } from "../lib/menu/drinks-view";
 import { buildSearchIndex } from "../lib/menu/search-index";
@@ -254,7 +256,8 @@ test("product pages: eligibility, unique routes, exclusions, and link resolution
   const coffeeHit = index.find((e) => e.key === "coffee")!;
   assert.equal(coffeeHit.href, "/menu/drinks-shakes/coffee");
   const sprite = index.find((e) => e.key === "soft-drink:sprite")!;
-  assert.equal(sprite.href, "/menu/drinks-shakes");
+  assert.equal(sprite.href, "/menu/drinks-shakes#soft-drink-sprite");
+  assert.ok(!index.some(e => e.key === "green-chile-double"), "search skips unverified listings");
   // Historical products never appear in search at all.
   assert.ok(!index.some((e) => e.key === "whatachickn" || e.key === "apple-slices"));
 
@@ -262,7 +265,7 @@ test("product pages: eligibility, unique routes, exclusions, and link resolution
   // the category destination.
   const rows = buildPriceRows();
   assert.equal(rows.find((r) => r.productId === "double-meat")?.href, "/menu/burgers/double-meat-whataburger");
-  assert.equal(rows.find((r) => r.productId === "soft-drink")?.href, "/menu/drinks-shakes");
+  assert.equal(rows.find((r) => r.key === "soft-drink:sprite:sprite-medium")?.href, "/menu/drinks-shakes#soft-drink-sprite");
 
   // Withheld serving weights never reach a page: Spicy Chicken's flagged
   // 143 g is stripped for display but preserved in the canonical data.
@@ -274,12 +277,7 @@ test("product pages: eligibility, unique routes, exclusions, and link resolution
   assert.equal(displayPanel(allConfigurations(doubleMeat)[0])?.servingWeightGrams, 400, "unflagged weights display normally");
 });
 
-test("proxy 404 logic: menu paths validate against categories + eligibility (6B-2C review)", () => {
-  // proxy.ts itself imports next/server and stays outside the test
-  // compile; these assertions cover the exact decision functions it runs.
-  // (Phase 7 cleanup: these were require() calls, which ESLint's
-  // no-require-imports rule rejects — the modules are now statically
-  // imported at the top of this file like everything else.)
+test("only eligible menu routes are generated", () => {
   const validItem = (c: string, i: string) =>
     categoryBySlug(c) !== undefined && eligibleProductBySlug(c, i) !== null;
   assert.equal(validItem("burgers", "whataburger-patty-melt"), true);
@@ -301,8 +299,8 @@ test("SEO foundation: sitemap, robots, and canonicals (6B-3)", async () => {
 
   const entries = sitemap();
   const urls = entries.map((e) => e.url);
-  // Exactly the canonical public set: 12 static + 7 categories + 48 products.
-  assert.equal(urls.length, 67);
+  // Exactly the canonical public set: 25 static + 7 categories + 48 products.
+  assert.equal(urls.length, 80);
   assert.equal(new Set(urls).size, urls.length, "sitemap URLs must be unique");
   for (const u of urls) assert.ok(u.startsWith(SITE_URL), `sitemap URL must use the configured site URL: ${u}`);
   for (const p of ELIGIBLE_PRODUCTS) {
@@ -315,7 +313,10 @@ test("SEO foundation: sitemap, robots, and canonicals (6B-3)", async () => {
     assert.ok(!segments.has(bad), `sitemap must not list ${bad}`);
   }
   // Key surfaces present.
-  for (const path of ["/menu", "/locations", "/menu-prices", "/deals", "/nutrition", "/allergens", "/sources-and-methodology"]) {
+  for (const path of ["/menu", "/locations", "/menu-prices", "/meal-calculator", "/deals", "/nutrition", "/allergens", "/sources-and-methodology", "/group-ordering", "/sauces", "/whatameals", "/lunch-dinner", "/gift-cards", "/lighter-options"]) {
+    assert.ok(urls.includes(`${SITE_URL}${path}`), `sitemap missing ${path}`);
+  }
+  for (const path of ["/secret-menu", "/happy-hour", "/kids-whatameal-2026", "/bacon-wrangler", "/first-order", "/shakes-and-malts"]) {
     assert.ok(urls.includes(`${SITE_URL}${path}`), `sitemap missing ${path}`);
   }
 
@@ -329,6 +330,16 @@ test("SEO foundation: sitemap, robots, and canonicals (6B-3)", async () => {
   const meta = pageMetadata({ path: "/menu/burgers", title: "t", description: "d" });
   assert.equal(meta.alternates?.canonical, `${SITE_URL}/menu/burgers`);
   assert.equal((meta.robots as { index?: boolean } | undefined)?.index, true);
+});
+
+test("social metadata uses local images and a single page title", async () => {
+  const { pageMetadata } = await import("../lib/seo");
+  const { SITE_URL } = await import("../lib/site");
+  const image = PRODUCT_IMAGES["patty-melt"];
+  const meta = pageMetadata({ path: "/menu/burgers/whataburger-patty-melt", title: "Patty Melt", description: "Description", image });
+  assert.equal(meta.title, "Patty Melt");
+  assert.deepEqual(meta.openGraph?.images, [{ url: SITE_URL + image.src, alt: image.alt }]);
+  assert.deepEqual(meta.twitter?.images, meta.openGraph?.images);
 });
 
 test("security headers configuration (6B-5)", async () => {
@@ -418,4 +429,53 @@ test("compatibility projection only publishes field-verified values", () => {
   for (const p of ALL_PRODUCTS) {
     assert.ok(!(p.evidence.sourceUrl ?? "").includes("uswhataburgermenu.com"), p.id);
   }
+});
+
+test("ranked menu search handles spelling, accents, short names, and multiple words", () => {
+  const index = buildSearchIndex();
+  assert.equal(new Set(index.map(hit => hit.key)).size, index.length);
+  for (const [query, expected] of [
+    ["#1", "whataburger"], ["jalapeno", "jalapeno-cheese"], ["paty melt", "patty-melt"],
+    ["frise", "fries"], ["BOB", "breakfast-on-a-bun"], ["hbcb", "honey-butter"],
+    ["small fries", "fries"], ["melt patty", "patty-melt"], ["chicken tenders", "strips-3"],
+    ["whataburger near me", "/locations"], ["calories in a patty melt", "patty-melt"],
+    ["whataburger breakfast hours", "category-breakfast"], ["small fries price", "fries"],
+    ["near me", "/locations"], ["calculator", "/meal-calculator"], ["apple pie", "category-desserts"],
+    ["whataburger lunch menu", "/lunch-dinner"], ["10 whataburger box", "/group-ordering"],
+    ["whataburger sauces", "/sauces"], ["whataburger whatameal", "/whatameals"],
+    ["whataburger gift card balance", "/gift-cards"], ["lower calorie options", "/lighter-options"],
+    ["whataburger bacon wrangler", "/bacon-wrangler"], ["whataburger happy hour", "/happy-hour"],
+    ["whataburger secret menu", "/secret-menu"], ["whataburger kids meal stickers", "/kids-whatameal-2026"],
+    ["what to order at whataburger", "/first-order"], ["shake vs malt", "/shakes-and-malts"],
+  ]) {
+    const score = menuMatcher(query);
+    const hits = index.map(item => ({ key: item.key, rank: score(item.terms, item.label) }))
+      .filter(hit => hit.rank > 0).sort((a, b) => b.rank - a.rank);
+    assert.equal(hits[0]?.key, expected, query);
+  }
+  assert.equal(index.find(hit => hit.key === "soft-drink:water")?.price, "$0.00");
+  assert.equal(index.find(hit => hit.key === "fries")?.price, "$2.99–$3.79");
+  assert.deepEqual(index.find(hit => hit.key === "fries")?.sizes?.small, { price: "$2.99", calories: "280 Cal" });
+  assert.equal(index.find(hit => hit.key === "shakes:chocolate-shake")?.sizes?.large, undefined);
+  assert.equal(index.filter(hit => hit.label === "Sweet Tea").length, 1);
+  assert.ok(!index.some(item => menuMatcher("zzzzz")(item.terms, item.label)));
+});
+
+test("calculator preserves cents and zeroes, withholding missing nutrition from totals", () => {
+  const rows = buildPriceRows();
+  assert.equal(rows.length, 128);
+  assert.ok(!rows.some(row => ["family-size-drink", "white-chocolate-raspberry-shake"].includes(row.productId)));
+  assert.equal(rows.filter(row => row.variantName === "Sweet Tea" && row.configurationLabel.startsWith("Medium")).length, 1);
+  const item = (key: string, quantity = 1) => {
+    const row = rows.find(r => r.key === key)!;
+    return { option: { ...row, image: "", name: row.productName, size: row.configurationLabel }, quantity };
+  };
+  const meal = [item("whataburger:default", 2), item("fries:medium"), item("soft-drink:water:water-medium")];
+  const totals = mealTotals(meal);
+  assert.equal(totals.count, 4);
+  assert.equal(totals.cents, 1457);
+  assert.equal(totals.values[0].value, 1600);
+  const withShake = mealTotals([...meal, item("shakes:chocolate-shake:chocolate-shake-small")]);
+  assert.equal(withShake.cents, 1856);
+  assert.ok(withShake.values.every(n => n.value === null));
 });

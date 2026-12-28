@@ -1,118 +1,113 @@
 import Link from "next/link";
 import Image from "next/image";
-import { pageMetadata, jsonLd, breadcrumbLd, faqLd } from "../lib/seo";
-import { CATEGORIES, canonical, SITE_NAME } from "../lib/site";
-import { MENU_ITEMS } from "../lib/menu-data";
-import { buildSearchIndex } from "../lib/menu/search-index";
-import { HERO_IMAGE, CATEGORY_IMAGES } from "../lib/menu/images";
-import SearchBox from "../components/SearchBox";
-import MenuCard from "../components/MenuCard";
+import { pageMetadata, jsonLd, faqLd } from "../lib/seo";
+import { canonical, SITE_NAME } from "../lib/site";
+import { buildPriceRows } from "../lib/menu/price-table";
+import { CATEGORY_IMAGES, FAMILY_IMAGES, HERO_IMAGE, PRODUCT_IMAGES } from "../lib/menu/images";
+import { Icon } from "../components/Icons";
+import HomeMenu from "../components/HomeMenu";
+import QuickMealCalculator from "../components/QuickMealCalculator";
 import Faq from "../components/Faq";
 
 export const metadata = pageMetadata({
   path: "/",
   title: "Whataburger Menu with Prices & Calories",
-  description: "Browse the Whataburger menu, compare verified prices and calories, and find breakfast hours in this independent guide.",
+  description: "Browse Whataburger burgers, breakfast, Whatameals and shakes. Compare prices and calories, print the price list, and check local hours and deals.",
 });
 
 const FAQS = [
-  { q: "Is this the official Whataburger website?", a: "No. This is an independent Whataburger menu guide, not affiliated with the company. Use the official site or app to place an order." },
-  { q: "Are these Whataburger menu prices exact?", a: "Each listed price is tied to the reference store and check date shown on this site. Prices can differ at other restaurants." },
-  { q: "When is Whataburger breakfast served?", a: "Reported hours are 11 PM to 11 AM, but hours vary by location. Confirm with your restaurant before you go." },
-  { q: "How are nutrition values checked?", a: "Only values checked against official Whataburger sources are shown. Unverified values are labelled; see the Nutrition and Sources & Methodology pages for details." },
-  { q: "How do I check allergens?", a: "Use Whataburger’s official allergen information and ask your restaurant about ingredients and cross-contact." },
+  { q: "Is this the official Whataburger website?", a: "No. This independent menu guide has no affiliation with Whataburger. To place an order, use the official website or app." },
+  { q: "How do I find the Whataburger menu and prices near me?", a: "Use the restaurant finder to search by city or ZIP code. Select a store and open its ordering menu. The prices in this guide were checked at Store #111 in Corpus Christi, Texas. Your store’s prices and fees may differ." },
+  { q: "What time does Whataburger stop serving breakfast?", a: "The usual breakfast window runs from 11 p.m. to 11 a.m. local time. Check your location before heading out for a taquito, Breakfast on a Bun or Honey Butter Chicken Biscuit." },
+  { q: "Where do the calorie counts come from?", a: "We use the nutrition information in Whataburger’s menu. Each item page lists the serving options, source and date checked." },
+  { q: "How can I estimate the price of a whole meal?", a: "Use the meal calculator to select an entrée, side and drink by size. It adds the individual prices before taxes and fees. Check the official ordering menu for bundle discounts." },
+  { q: "Can I save the Whataburger menu with prices as a PDF?", a: "Open Menu Prices, choose a category or filter by price and calories, then select Print / Save PDF. Choose Save as PDF in your browser to keep the matching menu items, sizes, prices and check dates." },
+  { q: "What’s included in a Kids Whatameal?", a: "Whataburger’s 2026 kids’ menu announcement lists an entrée, fries or applesauce, a drink, a treat and a surprise gift. Check your restaurant for the current choices." },
+  { q: "How do I check allergens?", a: "Consult Whataburger’s official allergen information and ask your restaurant about ingredients and cross-contact before ordering." },
 ];
 
 export default function Home() {
-  const featured = MENU_ITEMS.filter((i) => i.featured);
+  const rows = buildPriceRows();
+  const options = rows.map(row => ({
+    key: row.key, name: row.variantName ?? row.productName,
+    size: row.configurationLabel.replace(/^Default build$|^Fixed single$/, "Standard").replace(/^Default build \((.+)\)$/, "$1"),
+    categoryLabel: row.categoryLabel, limitedTime: row.limitedTime, priceUsd: row.priceUsd,
+    calories: row.calories, protein: row.protein, carbs: row.carbs, fat: row.fat, sodium: row.sodium,
+  }));
   return (
     <>
       {jsonLd({ "@context": "https://schema.org", "@type": "WebSite", name: SITE_NAME, url: canonical("/") })}
-      {jsonLd(breadcrumbLd("/", [{ name: "Home", path: "/" }]))}
       {jsonLd(faqLd(FAQS))}
-
-      <section
-        className="relative left-1/2 -mt-6 mb-6 flex min-h-[calc(100svh-9.5rem)] w-screen -translate-x-1/2 items-center overflow-hidden bg-stone-950 md:min-h-[calc(100svh-4rem)]"
-        aria-labelledby="hero-h"
-      >
-        <Image
-          src={HERO_IMAGE.src}
-          alt={HERO_IMAGE.alt}
-          fill
-          priority
-          sizes="100vw"
-          className="object-cover object-[72%_center] md:object-center"
-        />
-        <div className="absolute inset-0 bg-gradient-to-r from-stone-950/90 via-stone-950/55 to-stone-950/10" aria-hidden="true" />
-        <div className="relative mx-auto flex w-full max-w-7xl justify-start px-4 py-12 sm:px-8 md:px-10 lg:px-12">
-          <div className="w-full max-w-[740px] md:w-[60%]">
-          <h1 id="hero-h" className="whitespace-nowrap text-[clamp(1.125rem,4.2vw,3.2rem)] font-extrabold leading-tight tracking-tight text-white">
-            Whataburger Menu Guide
-          </h1>
-          <p className="mt-3 max-w-xl text-sm leading-relaxed text-stone-100 sm:text-base">
-            Explore the Whataburger menu, find verified prices, and check nutrition details—all in one place.
-          </p>
-          <div className="mt-5 grid grid-cols-3 items-stretch gap-2 sm:max-w-xl sm:gap-3">
-            <SearchBox index={buildSearchIndex()} />
-            <Link href="/menu" className="flex min-h-11 items-center justify-center rounded-lg bg-orange-600 px-2 py-2 text-center text-xs font-bold text-white transition hover:bg-orange-700 sm:px-4 sm:text-sm">
-              Browse menu
-            </Link>
-            <Link href="/menu-prices" className="flex min-h-11 items-center justify-center rounded-lg border border-white/40 bg-white/10 px-2 py-2 text-center text-xs font-bold text-white backdrop-blur transition hover:bg-white/20 sm:px-4 sm:text-sm">
-              Menu prices
-            </Link>
-          </div>
+      <section className="catalog-intro photo-hero" aria-labelledby="home-title">
+        <div className="catalog-backdrop photo-hero-media">
+          <Image src={HERO_IMAGE.src} alt="" fill preload sizes="100vw" />
+        </div>
+        <div className="photo-hero-copy site-width">
+          <h1 id="home-title">Whataburger Menu with Prices &amp; Calories</h1>
+          <p>Compare menu prices for the original Whataburger, Patty Melt, breakfast taquitos, chicken strips, fries and shakes. Add an entrée, side and drink to see the calories, protein and estimated cost of your order. Check your restaurant for local prices, breakfast hours and deals.</p>
+          <div className="catalog-intro-actions">
+            <a href="#categories" className="action-primary">Browse the menu <Icon name="arrow" size={17} /></a>
+            <Link prefetch={false} href="/menu-prices#price-table-heading"><Icon name="print" size={18} /> Print or save prices as PDF</Link>
           </div>
         </div>
       </section>
 
-      <aside className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-lg border border-orange-100 bg-white px-4 py-3 text-xs text-stone-600 sm:text-sm" aria-label="Price reference">
-        <span>Price reference: <strong className="text-charcoal">Whataburger #111, Corpus Christi, TX</strong></span>
-        <span>Checked November 22, 2026 · Prices vary by location</span>
-        <Link href="/sources-and-methodology" className="font-semibold text-orange-800 hover:underline">How we verify</Link>
-      </aside>
+      <section id="nutrition-calculator" className="surface-card quick-meal" aria-labelledby="quick-meal-title">
+        <h2 id="quick-meal-title"><Icon name="calculator" size={24} /> Whataburger Nutrition Calculator</h2>
+        <p>Choose each item and serving size to add up calories, protein, carbs, fat, sodium and individual prices.</p>
+        <QuickMealCalculator options={options} />
+      </section>
 
-      <section className="mt-8" aria-labelledby="cats">
-        <div className="flex items-end justify-between gap-4">
-          <h2 id="cats" className="text-xl font-bold sm:text-2xl">Browse the menu</h2>
-          <Link href="/menu" className="shrink-0 text-sm font-semibold text-orange-800 hover:underline">All categories</Link>
-        </div>
-        <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {CATEGORIES.map((c) => {
-            const image = CATEGORY_IMAGES[c.slug];
-            return (
-              <Link key={c.slug} href={`/menu/${c.slug}`} className="group relative aspect-[16/10] overflow-hidden rounded-xl bg-gradient-to-br from-orange-900 to-stone-900 shadow-sm">
-                {image && (
-                  <Image src={image.src} alt={image.alt} fill sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="object-cover transition duration-300 group-hover:scale-105" />
-                )}
-                <span className="absolute inset-0 bg-gradient-to-t from-stone-950/90 via-stone-950/20 to-transparent" aria-hidden="true" />
-                <span className="absolute inset-x-0 bottom-0 p-4 text-white">
-                  <span className="block text-lg font-bold">{c.label}</span>
-                  <span className="mt-1 line-clamp-2 block text-xs text-white/85 sm:text-sm">{c.blurb}</span>
-                  <span className="mt-2 block text-xs font-semibold underline underline-offset-4">See menu</span>
-                </span>
-              </Link>
-            );
-          })}
+      <HomeMenu prices={rows} />
+
+      <section className="mt-7" aria-labelledby="ordering-articles">
+        <h2 id="ordering-articles" className="text-xl font-bold">What to order at Whataburger</h2>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <Link href="/first-order" className="surface-card card-link guide-card guide-card--photo">
+            <Image src={PRODUCT_IMAGES.whataburger.src} alt="" width={100} height={87} sizes="(min-width: 1430px) 100px, (min-width: 915px) 7vw, 64px" />
+            <span>
+              <strong>Ordering at Whataburger for the first time</strong>
+              <small>Compare the original burger, Patty Melt and chicken sandwich.</small>
+            </span>
+            <span className="card-arrow"><Icon name="arrow" size={16} /></span>
+          </Link>
+          <Link href="/shakes-and-malts" className="surface-card card-link guide-card guide-card--photo">
+            <Image src={FAMILY_IMAGES.shakes.src} alt="" width={100} height={87} sizes="(min-width: 1430px) 100px, (min-width: 915px) 7vw, 64px" />
+            <span>
+              <strong>Whataburger shakes and malts</strong>
+              <small>Compare vanilla, chocolate and strawberry by size, price and calories.</small>
+            </span>
+            <span className="card-arrow"><Icon name="arrow" size={16} /></span>
+          </Link>
+          <Link href="/menu/breakfast" className="surface-card card-link guide-card guide-card--photo">
+            <Image src={CATEGORY_IMAGES.breakfast.src} alt="" width={100} height={87} sizes="(min-width: 1430px) 100px, (min-width: 915px) 7vw, 64px" />
+            <span>
+              <strong>Whataburger breakfast menu and hours</strong>
+              <small>Check breakfast times and compare biscuits, taquitos and Breakfast on a Bun.</small>
+            </span>
+            <span className="card-arrow"><Icon name="arrow" size={16} /></span>
+          </Link>
+          <Link href="/whatameals" className="surface-card card-link guide-card guide-card--photo">
+            <Image src={CATEGORY_IMAGES.kids.src} alt="" width={100} height={87} sizes="(min-width: 1430px) 100px, (min-width: 915px) 7vw, 64px" />
+            <span>
+              <strong>Whatameal combos and kids’ meals</strong>
+              <small>See what comes with regular, Jr. and Kids Whatameals before comparing combo prices.</small>
+            </span>
+            <span className="card-arrow"><Icon name="arrow" size={16} /></span>
+          </Link>
         </div>
       </section>
 
-      <section className="mt-8" aria-labelledby="featured">
-        <h2 id="featured" className="text-xl font-bold sm:text-2xl">Featured menu items</h2>
-        <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {featured.map((i) => <MenuCard key={i.id} item={i} />)}
-        </div>
-      </section>
-
-      <nav className="mt-7 flex flex-wrap gap-x-5 gap-y-2 border-y border-orange-100 py-3 text-sm" aria-label="Helpful guides">
-        <Link href="/nutrition" className="font-semibold text-orange-800 hover:underline">Nutrition guide</Link>
-        <Link href="/allergens" className="font-semibold text-orange-800 hover:underline">Allergen guidance</Link>
-        <Link href="/menu/breakfast" className="font-semibold text-orange-800 hover:underline">Breakfast menu &amp; hours</Link>
-        <Link href="/deals" className="font-semibold text-orange-800 hover:underline">Whatadeals &amp; Rewards</Link>
+      <nav className="guide-links" aria-label="Helpful guides">
+        <Link prefetch={false} href="/locations"><Icon name="pin" size={18} /> Find a Whataburger near you</Link>
+        <Link prefetch={false} href="/allergens"><Icon name="info" size={18} /> Menu allergen guide</Link>
+        <Link prefetch={false} href="/deals"><Icon name="tag" size={18} /> Whataburger deals &amp; app rewards</Link>
+        <Link prefetch={false} href="/secret-menu"><Icon name="menu" size={18} /> Secret menu &amp; custom orders</Link>
       </nav>
 
       <section className="mt-8" aria-labelledby="faq">
-        <h2 id="faq" className="text-xl font-bold sm:text-2xl">Frequently asked questions</h2>
-        <div className="mt-3"><Faq faqs={FAQS} /></div>
+        <div className="section-top"><h2 id="faq">Frequently asked questions</h2></div>
+        <Faq faqs={FAQS} />
       </section>
     </>
   );

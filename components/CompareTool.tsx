@@ -1,18 +1,20 @@
 "use client";
 import { useMemo, useState } from "react";
-import { MENU_ITEMS } from "../lib/menu-data";
+import type { MenuItem } from "../lib/menu-data";
 import { categoryBySlug } from "../lib/site";
 
-export default function CompareTool() {
+type Comparison = Pick<MenuItem, "id" | "name" | "category" | "calories" | "priceUsd" | "sodiumMg" | "proteinGrams">;
+
+export default function CompareTool({ items }: { items: Comparison[] }) {
   const [selected, setSelected] = useState<string[]>([]);
   const [query, setQuery] = useState("");
-  const chosen = useMemo(() => MENU_ITEMS.filter((item) => selected.includes(item.id)), [selected]);
+  const chosen = useMemo(() => items.filter((item) => selected.includes(item.id)), [items, selected]);
   const filtered = useMemo(() => {
     const term = query.trim().toLowerCase();
-    return MENU_ITEMS.filter((item) =>
+    return items.filter((item) =>
       `${item.name} ${categoryBySlug(item.category)?.label ?? item.category}`.toLowerCase().includes(term)
     );
-  }, [query]);
+  }, [items, query]);
 
   const toggle = (id: string) => {
     setSelected((current) =>
@@ -37,7 +39,7 @@ export default function CompareTool() {
         <p className="text-xs font-semibold text-stone-600" role="status">{selected.length} of 3 selected</p>
       </div>
 
-      <div className="mt-3 max-h-60 overflow-y-auto rounded-lg border border-orange-100 bg-white">
+      <div className="mt-3 max-h-60 overflow-y-auto surface-card">
         {filtered.length === 0 ? (
           <p className="p-3 text-sm text-stone-600">No menu items match that search.</p>
         ) : (
@@ -70,7 +72,7 @@ export default function CompareTool() {
           Select up to three items to compare verified nutrition.
         </p>
       ) : (
-        <div className="mt-3 overflow-x-auto rounded-lg border border-orange-100">
+        <div tabIndex={0} role="region" aria-label="Selected items" className="mt-3 overflow-x-auto rounded-lg border border-orange-100">
           <table className="w-full min-w-[520px] border-collapse text-left text-sm">
             <thead>
               <tr className="bg-charcoal text-white">

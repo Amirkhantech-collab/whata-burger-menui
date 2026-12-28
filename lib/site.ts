@@ -4,11 +4,12 @@ export const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL ??
   "https://whataburger-menu-guide.example.com";
 export const CONTACT_EMAIL =
-  process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "hello@example.com";
+  process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "";
 
 export function canonical(path: string) {
   const clean = path === "/" ? "" : path.replace(/\/$/, "");
-  return `${SITE_URL}${clean}`;
+  const suffix = process.env.HOSTINGER_EXPORT === "1" ? "/" : "";
+  return `${SITE_URL}${clean}${suffix}`;
 }
 
 export const CATEGORIES = [
@@ -16,7 +17,7 @@ export const CATEGORIES = [
     slug: "burgers",
     label: "Burgers",
     blurb:
-      "The core burger lineup: single, double, and triple builds plus cheese, bacon, jalapeño, and Texas-toast options.",
+      "Single, double and triple burgers, bacon cheeseburgers and patty melts.",
   },
   {
     slug: "breakfast",
@@ -28,7 +29,7 @@ export const CATEGORIES = [
     slug: "chicken",
     label: "Chicken",
     blurb:
-      "Crispy and grilled sandwiches, strips, bites, wings, and tacos.",
+      "Crispy and grilled sandwiches, strips, bites, wings, and wraps.",
   },
   {
     slug: "sides",
@@ -44,7 +45,7 @@ export const CATEGORIES = [
     slug: "desserts",
     label: "Desserts",
     blurb:
-      "Sweet finishes and dessert-style items. Items are listed only after verification from an official source — none are published unverified.",
+      "Explore cinnamon rolls, shakes and other sweet options listed in the guide.",
   },
   {
     slug: "kids",

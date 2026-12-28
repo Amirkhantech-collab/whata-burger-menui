@@ -27,7 +27,7 @@
 **Findings.**
 1. **Code audit:** a full search of `app/`, `components/`, and `lib/` finds **no** `Date.now()`, `Math.random()`, `typeof window` rendering branches, locale-dependent date formatting, or unstable server/client data anywhere in the rendering path. All pages are statically prerendered from the same data the client hydrates against.
 2. **Server-output evidence:** the raw HTML served by both the development and production servers was scanned for `bis_skin_checked`, `bis_register`, and `__processed_` across the homepage, a product page, and the menu hub — **zero occurrences in every case**. The server never emits these attributes, so they cannot be an application mismatch.
-3. **Attribution:** the `bis_` prefix is Bitdefender's; its browser extension (anti-tracker/protection) stamps `bis_skin_checked="1"`, `bis_register="..."`, and `__processed_...="true"` onto page elements after the HTML arrives but before React hydrates, and React then reports the difference at whatever component contains the stamped element — which is why the warnings pointed at the layout, homepage sections, SearchBox, MenuCard, and Footer indiscriminately.
+3. **Attribution corrected December 26, 2026.** See the [updated browser guide](../operations/localhost-and-network-guide.md). The attribute prefix alone cannot identify the extension.
 
 **Action taken:** no application components were changed (they are correct), and `suppressHydrationWarning` was **not** used anywhere. The owner-facing troubleshooting procedure (test in an InPrivate window with extensions disabled; optionally exclude `localhost` in the extension) is in `docs/operations/localhost-and-network-guide.md` §4 and §2 of this report's summary. A clean-browser test on the owner's machine remains the one confirmation only the owner can run; the server-side evidence above is conclusive about the application's own output.
 
@@ -104,7 +104,7 @@ Full crawl of the production build: sitemap still **66 URLs**, all 200 with self
 
 ## 14. Remaining limitations & owner actions
 
-1. Confirm the hydration warning is gone in a clean InPrivate window (Bitdefender extension) — 2 minutes on the owner's machine; the application side is proven clean.
+1. Confirm the hydration warning is gone in a clean InPrivate window (extensions off) — 2 minutes on the owner's machine; the application side is proven clean.
 2. Run the phone-on-Wi-Fi test from the new guide; allow Node.js on Private networks if Windows Firewall prompts.
 3. A visual device pass (phone/tablet/desktop widths) remains the one check this environment cannot perform.
 4. `npm audit` is still blocked by this sandbox's registry policy — run it once on the Windows machine (1 minute; commands in the runbook).
